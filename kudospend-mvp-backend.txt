@@ -1,0 +1,184 @@
+Good call — Supabase gives you Postgres + Auth + RLS + Edge Functions out of the box, so you barely need custom backend code for an MVP. Here's the full backend design.
+
+## 1. Auth
+
+Use **Supabase Auth** directly (email/password + Google OAuth). No custom user table needed for auth itself — Supabase manages `auth.users`. You just extend it with a `profiles` table for app-specific data.
+
+## 2. Database schema
+
+```sql
+-- Profiles (1:1 with auth.users)
+create table profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  display_name text,
+  monthly_budget numeric(12,2) default 0,
+  kudos_points int default 0,
+  current_streak int default 0,
+  longest_streak int default 0,
+  created_at timestamptz default now()
+);
+
+-- Categories (default + user-created)
+create table categories (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references profiles(id) on delete cascade, -- null = system default
+  name text not null,
+  icon text,
+  is_default boolean default false,
+  created_at timestamptz default now()
+);
+
+-- Transactions
+create table transactions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references profiles(id) on delete cascade not null,
+  category_id uuid references categories(id),
+  amount numeric(12,2) not null,
+  type text check (type in ('expense','income')) not null,
+  note text,
+  occurred_on date not null default current_date,
+  created_at timestamptz default now()
+);
+
+-- Budgets (per category, per user, per month)
+create table budgets (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references profiles(id) on delete cascade not null,
+  category_id uuid references categories(id) not null,
+  limit_amount numeric(12,2) not null,
+  month date not null, -- store as first-of-month, e.g. 2026-09-01
+  created_at timestamptz default now(),
+  unique (user_id, category_id, month)
+);
+
+-- Savings goal (single goal for MVP, but modeled to allow more later)
+create table goals (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references profiles(id) on delete cascade not null,
+  name text not null,
+  target_amount numeric(12,2) not null,
+  current_amount numeric(12,2) default 0,
+  deadline date,
+  created_at timestamptz default now()
+);
+
+-- Badges (static catalog)
+create table badges (
+  id uuid primary key default gen_random_uuid(),
+  code text unique not null, -- 'first_week_under_budget'
+  name text not null,
+  description text,
+  icon text
+);
+
+-- User badges earned
+create table user_badges (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references profiles(id) on delete cascade not null,
+  badge_id uuid references badges(id) not null,
+  earned_at timestamptz default now(),
+  unique (user_id, badge_id)
+);
+```
+
+## 3. Row Level Security (RLS)
+
+Every table with `user_id` gets locked to the owner. Enable RLS and add policies like:
+
+```sql
+alter table transactions enable row level security;
+
+create policy "Users can CRUD their own transactions"
+on transactions for all
+using (auth.uid() = user_id)
+with check (auth.uid() = user_id);
+```
+
+Repeat this pattern for `budgets`, `goals`, `user_badges`, and `categories` (with an extra clause allowing read access to default/system categories where `user_id is null`).
+
+`badges` table: read-only for everyone, no insert/update from clients.
+
+```sql
+alter table badges enable row level security;
+create policy "Anyone can read badges" on badges for select using (true);
+```
+
+## 4. Business logic — where it lives
+
+Supabase gives you three options per piece of logic; here's what fits MVP best:
+
+| Logic | Where | Why |
+|---|---|---|
+| Budget progress (spent vs. limit) | **Client-side query** or a Postgres view | Simple aggregation, no need for a function |
+| Awarding kudos points / badges | **Database function + trigger**, or a scheduled **Edge Function** | Needs to run after transaction inserts or on a schedule |
+| Weekly streak calculation | **Scheduled Edge Function** (cron) | Runs once a week, checks all users, not per-request |
+| Category totals for chart | **Postgres view** or RPC function | Keeps aggregation off the client |
+
+Example: a view for monthly category spend:
+
+```sql
+create view monthly_category_spend as
+select
+  user_id,
+  category_id,
+  date_trunc('month', occurred_on)::date as month,
+  sum(amount) filter (where type = 'expense') as total_spent
+from transactions
+group by user_id, category_id, date_trunc('month', occurred_on);
+```
+
+Example: a Postgres function + trigger to add kudos points when a transaction keeps someone under budget at month's end — but for MVP, simplest is a **scheduled Edge Function** (runs weekly) that:
+1. Queries each user's category spend vs. budget for the past week
+2. If under budget → increment `kudos_points`, bump `current_streak`
+3. If over → reset `current_streak` to 0
+4. Checks badge conditions (e.g., streak >= 7 → insert into `user_badges` if not already there)
+
+This keeps the gamification logic centralized and easy to tweak without touching the app.
+
+## 5. API access pattern
+
+For MVP, skip building a custom Express API — call Supabase directly from the app via `supabase-js`:
+
+```ts
+// Add a transaction
+const { data, error } = await supabase
+  .from('transactions')
+  .insert({ category_id, amount, type: 'expense', note, occurred_on });
+
+// Get this month's transactions
+const { data } = await supabase
+  .from('transactions')
+  .select('*, categories(name, icon)')
+  .gte('occurred_on', startOfMonth)
+  .order('occurred_on', { ascending: false });
+```
+
+Your Node/Express background isn't wasted — you'd only reach for a custom server if you later need something Supabase can't do directly (complex third-party integrations, custom auth flows, heavier scheduled jobs beyond Edge Functions' limits).
+
+## 6. Seed data
+
+Ship default categories and badges as a seed migration so every new user has something to work with:
+
+```sql
+insert into categories (name, icon, is_default) values
+  ('Food', '🍔', true),
+  ('Transport', '🚗', true),
+  ('Bills', '🧾', true),
+  ('Shopping', '🛍️', true),
+  ('Savings', '⭐', true),
+  ('Other', '📦', true);
+
+insert into badges (code, name, description, icon) values
+  ('first_week_under_budget', 'First Week Under Budget', 'Stayed under budget for a full week', '🌟'),
+  ('first_goal_started', 'Goal Setter', 'Created your first savings goal', '🎯'),
+  ('streak_7', '7-Day Streak', 'Kept a 7-day under-budget streak', '🔥'),
+  ('first_1000_saved', 'First ₱1,000 Saved', 'Reached ₱1,000 in a savings goal', '💰');
+```
+
+## 7. What's deliberately NOT in the MVP backend
+- Bank/e-wallet sync (Plaid-equivalent) — big integration, save for v2
+- Realtime subscriptions (Supabase supports it, but MVP doesn't need live updates)
+- Storage buckets (no avatars/receipts yet)
+- Custom Express server
+
+This schema and RLS setup is close to production-ready as-is — you can literally paste the SQL into the Supabase SQL editor and start building the frontend against it. Want me to sketch the Edge Function code for the weekly kudos job next, or the frontend data-fetching layer?

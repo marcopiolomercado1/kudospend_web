@@ -1,0 +1,44 @@
+Here's a lean, buildable MVP — enough to prove the "kudos for smart spending" concept without turning into a months-long project.
+
+**1. Auth & onboarding**
+- Sign up/login (email or Google)
+- Set starting budget & pick 4–6 default categories (Food, Transport, Bills, Shopping, Savings, Other)
+
+**2. Core expense tracking**
+- Manual add expense/income (amount, category, date, note)
+- Simple list view of transactions (grouped by day)
+- Edit/delete entries
+
+**3. Budgets**
+- Set a monthly budget per category
+- Progress bar per category (spent vs. limit)
+- Overall monthly budget summary on home screen
+
+**4. The Kudos hook (minimum viable version)**
+- Kudos points: earn points for staying under a category budget at week's end
+- One streak counter (e.g., "days under daily budget")
+- One badge type to start (e.g., "First Week Under Budget") — just 3–5 badges total, not a full system yet
+
+**5. One savings goal**
+- Single goal with target amount + deadline
+- Manual "add to goal" action
+- Progress bar
+
+**6. Basic insights**
+- Simple monthly total: spent vs. budget
+- One chart: spending by category (pie or bar) for the current month
+
+**7. Essentials**
+- Local data persistence (works offline) + sync when back online, or just local-only for MVP if you want to ship faster
+- Dark mode (cheap to add, users notice it)
+
+**Deliberately cut from MVP** (add later once core loop is validated):
+- Bank/e-wallet auto-sync
+- Social/friends comparison
+- Round-up savings
+- Multi-currency
+- Widgets, PDF export, challenges, rewards redemption
+
+The idea is: log an expense → see budget move → hit a milestone → get a kudos/streak/badge. That loop is the whole product at this stage — everything else is polish once you know people actually come back for it.
+
+Given your stack (React/React Native, TypeScript, Node/Express, PostgreSQL), this MVP is very achievable solo. Want me to sketch a simple DB schema or screen flow next?

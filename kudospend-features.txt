@@ -1,0 +1,44 @@
+Here's a solid feature set, organized by what the app actually needs to deliver on its "kudos for smart spending" concept:
+
+**Core tracking**
+- Expense/income logging (manual entry + bank/e-wallet sync via Plaid-like API or manual CSV import for PH banks/GCash)
+- Categorization (auto-tagging + custom categories)
+- Budgets per category with progress bars
+- Recurring bill/subscription tracker
+
+**The "Kudos" layer (what makes it distinct)**
+- Streaks for staying under budget (e.g., "7-day no-impulse-buy streak")
+- Badges/achievements (star icon ties in nicely) for milestones — first ₱1,000 saved, first month under budget, etc.
+- Point system: saving money or hitting a goal earns "Kudos points"
+- Weekly/monthly recap card — "You earned 120 Kudos this month" with a shareable image
+- Optional social layer: compare progress with friends/family, send kudos/cheers to each other (careful with privacy here)
+
+**Goals & savings**
+- Savings goals with target amount + deadline (e.g., "Bohol trip fund")
+- Round-up savings (round up purchases, stash the difference)
+- "Piggy bank" style visual goal jars
+
+**Insights**
+- Spending trends/charts (weekly, monthly, by category)
+- Smart alerts ("You've spent 80% of your food budget with 10 days left")
+- Comparison to previous month
+- Simple AI-generated summary/tips ("You're spending more on delivery this month")
+
+**Habit-building / gamification extras**
+- Daily check-in reminder (log expenses)
+- Challenges (e.g., "No-spend weekend challenge")
+- Level system tied to consistency, not just amount saved (so it's not just for people with more money)
+
+**Practical/quality-of-life**
+- Multi-currency support (useful if you travel Bohol↔Cebu or abroad)
+- Dark mode
+- Widget for home screen (quick balance/streak view)
+- Export reports (PDF/Excel)
+- Offline mode with sync later
+
+**Later-stage / stretch ideas**
+- Shared budgets for couples/family
+- Bill-splitting with friends
+- Rewards redemption (kudos points → real discounts/partner deals) — a growth lever if you ever want monetization or partnerships
+
+Want me to narrow this into an MVP list (what to build first) vs. a v2 roadmap? That'll matter a lot for scoping if you're building this solo.
