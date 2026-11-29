@@ -1,0 +1,48 @@
+Here's the MVP+ checklist in build order.
+
+0. Setup
+[ ] Create the Supabase project and copy the URL and anon key
+[ ] npx create-next-app@latest kudospend (TypeScript, Tailwind, App Router)
+[ ] npm i @supabase/supabase-js @supabase/ssr next-themes recharts
+[ ] Add .env.local with the Supabase URL and anon key
+[ ] Create the browser and server Supabase clients, plus middleware for session refresh
+[ ] Set up dark mode with next-themes from the start
+1. Database (SQL in the Supabase editor)
+[ ] Tables: profiles, categories (nullable user_id for custom ones), transactions, budgets, goals (many per user), badges, user_badges
+[ ] Seed the default categories and the badge definitions
+[ ] Enable RLS on every table and write the policies
+[ ] Trigger to auto-create a profiles row on signup
+2. Auth
+[ ] Signup, login, and logout (email plus Google)
+[ ] Protected routes via middleware
+[ ] Currency set to ₱ by default
+3. Transactions
+[ ] Fast add-expense/income form
+[ ] Transaction list with edit and delete
+[ ] CSV export button
+4. Budgets
+[ ] Set a monthly budget per category
+[ ] Progress bars on each category
+[ ] Alert banner when spend reaches 80% and 100% of a budget
+[ ] "▲/▼ vs last month" on each category
+5. Kudos layer
+[ ] Postgres function that awards points, updates the daily streak, and unlocks badges when a transaction is logged
+[ ] Badges page (earned vs locked)
+[ ] Celebration toast or modal when something is earned
+6. Goals
+[ ] Create multiple savings goals (name, target, deadline)
+[ ] "Add to goal" action and a progress bar per goal
+7. Dashboard
+[ ] Spend vs. budget for the month
+[ ] Streak, points, and recent badges
+[ ] Category breakdown chart
+[ ] Budget alerts
+8. Polish and ship
+[ ] Mobile-responsive pass (most users will open it on their phones)
+[ ] Empty states and loading states
+[ ] Test RLS using two different accounts
+[ ] Deploy to Vercel and set the env vars
+[ ] Share with a few friends or family for feedback
+Optional, if time allows
+[ ] Custom categories
+[ ] Simplified recurring bills list

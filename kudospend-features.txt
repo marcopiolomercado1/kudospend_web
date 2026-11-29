@@ -1,7 +1,7 @@
 Here's a solid feature set, organized by what the app actually needs to deliver on its "kudos for smart spending" concept:
 
 **Core tracking**
-- Expense/income logging (manual entry + bank/e-wallet sync via Plaid-like API or manual CSV import for PH banks/GCash)
+- Expense/income logging (manual entry)
 - Categorization (auto-tagging + custom categories)
 - Budgets per category with progress bars
 - Recurring bill/subscription tracker
@@ -10,7 +10,7 @@ Here's a solid feature set, organized by what the app actually needs to deliver 
 - Streaks for staying under budget (e.g., "7-day no-impulse-buy streak")
 - Badges/achievements (star icon ties in nicely) for milestones — first ₱1,000 saved, first month under budget, etc.
 - Point system: saving money or hitting a goal earns "Kudos points"
-- Weekly/monthly recap card — "You earned 120 Kudos this month" with a shareable image
+- Weekly/monthly recap card — "You earned 120 Kudos this month" with a shareable imag e
 - Optional social layer: compare progress with friends/family, send kudos/cheers to each other (careful with privacy here)
 
 **Goals & savings**
@@ -30,7 +30,7 @@ Here's a solid feature set, organized by what the app actually needs to deliver 
 - Level system tied to consistency, not just amount saved (so it's not just for people with more money)
 
 **Practical/quality-of-life**
-- Multi-currency support (useful if you travel Bohol↔Cebu or abroad)
+- Multi-currency support (useful if you travel Bohol↔Cebu or abroad) - Optional
 - Dark mode
 - Widget for home screen (quick balance/streak view)
 - Export reports (PDF/Excel)
@@ -39,6 +39,3 @@ Here's a solid feature set, organized by what the app actually needs to deliver 
 **Later-stage / stretch ideas**
 - Shared budgets for couples/family
 - Bill-splitting with friends
-- Rewards redemption (kudos points → real discounts/partner deals) — a growth lever if you ever want monetization or partnerships
-
-Want me to narrow this into an MVP list (what to build first) vs. a v2 roadmap? That'll matter a lot for scoping if you're building this solo.
