@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { ArrowLeftRight, LayoutDashboard, Target } from "lucide-react"
+import { ArrowLeftRight, LayoutDashboard, Target, Trophy } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -14,6 +14,7 @@ const links = [
     icon: ArrowLeftRight,
   },
   { href: "/dashboard/budgets", label: "Budgets", icon: Target },
+  { href: "/dashboard/badges", label: "Badges", icon: Trophy },
 ]
 
 export function AppNav() {

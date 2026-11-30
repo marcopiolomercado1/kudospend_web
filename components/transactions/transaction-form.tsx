@@ -1,7 +1,8 @@
 "use client"
 
-import { useActionState, useState } from "react"
-import { Loader2 } from "lucide-react"
+import { useActionState, useEffect, useState } from "react"
+import { Loader2, Star, Trophy } from "lucide-react"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -27,6 +28,26 @@ export function TransactionForm({
   const [type, setType] = useState<"expense" | "income">("expense")
 
   const options = categories.filter((c) => c.type === type)
+
+  useEffect(() => {
+    const k = state?.kudos
+    if (!k) return
+
+    if (k.points > 0) {
+      toast.success(`+${k.points} kudos`, {
+        description:
+          k.streak > 1
+            ? `${k.streak}-day streak. Keep it going!`
+            : "Streak started. Log again tomorrow!",
+        icon: <Star className="size-4 fill-primary text-primary" />,
+      })
+    }
+    k.badges.forEach((name) =>
+      toast(`Badge unlocked: ${name}`, {
+        icon: <Trophy className="size-4 text-primary" />,
+      })
+    )
+  }, [state])
 
   return (
     <form action={formAction} className="flex flex-col gap-4">

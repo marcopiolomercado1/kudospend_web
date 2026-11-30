@@ -10,6 +10,7 @@ import {
 import { TransactionList } from "@/components/transactions/transaction-list"
 import { BudgetAlerts } from "@/components/budgets/budget-alerts"
 import { getBudgetOverview } from "@/lib/data/budgets"
+import { KudosToast } from "@/components/kudos/kudos-toast"
 import { buttonVariants } from "@/components/ui/button"
 import { getTransactions } from "@/lib/data/transactions"
 import { manilaToday, peso } from "@/lib/format"
@@ -42,6 +43,7 @@ export default async function DashboardPage() {
   const yesterday = new Date(new Date(`${today}T00:00:00Z`).getTime() - 864e5)
     .toISOString()
     .slice(0, 10)
+  const { data: settled } = await supabase.rpc("settle_last_month")
 
   const [{ data: profile }, { data: monthTx }, recent, overview] =
     await Promise.all([
@@ -70,6 +72,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <KudosToast settled={settled} />
       <div>
         <h1 className="font-heading text-2xl font-semibold">Dashboard</h1>
         <p className="text-sm text-muted-foreground">This month so far</p>
