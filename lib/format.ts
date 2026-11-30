@@ -38,3 +38,8 @@ export function monthInfo(today: string) {
     }),
   }
 }
+
+export const daysUntil = (iso: string, today = manilaToday()) =>
+  Math.round(
+    (Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 864e5
+  )

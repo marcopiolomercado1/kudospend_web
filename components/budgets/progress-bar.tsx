@@ -1,9 +1,23 @@
 import { cn } from "@/lib/utils"
 
-export function ProgressBar({ pct }: { pct: number }) {
+export function ProgressBar({
+  pct,
+  variant = "budget",
+}: {
+  pct: number
+  variant?: "budget" | "goal"
+}) {
   const shown = Math.min(Math.round(pct * 100), 100)
   const color =
-    pct > 1 ? "bg-destructive" : pct >= 0.8 ? "bg-amber-500" : "bg-primary"
+    variant === "goal"
+      ? pct >= 1
+        ? "bg-emerald-500"
+        : "bg-primary"
+      : pct > 1
+        ? "bg-destructive"
+        : pct >= 0.8
+          ? "bg-amber-500"
+          : "bg-primary"
 
   return (
     <div
