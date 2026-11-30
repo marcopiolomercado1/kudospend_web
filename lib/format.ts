@@ -11,3 +11,30 @@ export const shortDate = (iso: string) =>
     month: "short",
     day: "numeric",
   })
+
+export function monthInfo(today: string) {
+  const [y, m, d] = today.split("-").map(Number)
+  const iso = (yy: number, mm: number, dd = 1) =>
+    `${yy}-${String(mm).padStart(2, "0")}-${String(dd).padStart(2, "0")}`
+
+  const py = m === 1 ? y - 1 : y
+  const pm = m === 1 ? 12 : m - 1
+  const ny = m === 12 ? y + 1 : y
+  const nm = m === 12 ? 1 : m + 1
+  const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate()
+  const daysInPrev = new Date(Date.UTC(py, pm, 0)).getUTCDate()
+
+  return {
+    monthStart: iso(y, m),
+    prevStart: iso(py, pm),
+    nextStart: iso(ny, nm),
+    // same day last month, so the comparison is fair mid-month
+    prevCutoff: iso(py, pm, Math.min(d, daysInPrev)),
+    daysLeft: daysInMonth - d,
+    label: new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-PH", {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }),
+  }
+}

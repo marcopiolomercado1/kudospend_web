@@ -8,6 +8,8 @@ import {
 } from "lucide-react"
 
 import { TransactionList } from "@/components/transactions/transaction-list"
+import { BudgetAlerts } from "@/components/budgets/budget-alerts"
+import { getBudgetOverview } from "@/lib/data/budgets"
 import { buttonVariants } from "@/components/ui/button"
 import { getTransactions } from "@/lib/data/transactions"
 import { manilaToday, peso } from "@/lib/format"
@@ -41,17 +43,19 @@ export default async function DashboardPage() {
     .toISOString()
     .slice(0, 10)
 
-  const [{ data: profile }, { data: monthTx }, recent] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("points, current_streak, last_log_date")
-      .maybeSingle(),
-    supabase
-      .from("transactions")
-      .select("type, amount")
-      .gte("date", monthStart),
-    getTransactions(5),
-  ])
+  const [{ data: profile }, { data: monthTx }, recent, overview] =
+    await Promise.all([
+      supabase
+        .from("profiles")
+        .select("points, current_streak, last_log_date")
+        .maybeSingle(),
+      supabase
+        .from("transactions")
+        .select("type, amount")
+        .gte("date", monthStart),
+      getTransactions(5),
+      getBudgetOverview(),
+    ])
 
   const sum = (type: string) =>
     (monthTx ?? [])
@@ -70,6 +74,8 @@ export default async function DashboardPage() {
         <h1 className="font-heading text-2xl font-semibold">Dashboard</h1>
         <p className="text-sm text-muted-foreground">This month so far</p>
       </div>
+
+      <BudgetAlerts rows={overview.rows} daysLeft={overview.daysLeft} />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat icon={TrendingDown} label="Spent" value={peso(sum("expense"))} />

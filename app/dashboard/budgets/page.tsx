@@ -1,0 +1,61 @@
+import { BudgetAlerts } from "@/components/budgets/budget-alerts"
+import { BudgetItem } from "@/components/budgets/budget-item"
+import { ProgressBar } from "@/components/budgets/progress-bar"
+import { Button } from "@/components/ui/button"
+import { copyLastMonthBudgets } from "@/lib/actions/budgets"
+import { getBudgetOverview } from "@/lib/data/budgets"
+import { peso } from "@/lib/format"
+
+export default async function BudgetsPage() {
+  const { rows, label, daysLeft, canCopy } = await getBudgetOverview()
+
+  const budgeted = rows.filter((r) => r.budget)
+  const totalBudget = budgeted.reduce((s, r) => s + (r.budget ?? 0), 0)
+  const totalSpent = budgeted.reduce((s, r) => s + r.spent, 0)
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="font-heading text-2xl font-semibold">Budgets</h1>
+        <p className="text-sm text-muted-foreground">{label}</p>
+      </div>
+
+      <BudgetAlerts rows={rows} daysLeft={daysLeft} />
+
+      {canCopy && (
+        <form
+          action={copyLastMonthBudgets}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4"
+        >
+          <p className="text-sm text-muted-foreground">
+            No budgets set for this month yet. Reuse last month&apos;s?
+          </p>
+          <Button type="submit" variant="outline" size="sm">
+            Copy last month&apos;s budgets
+          </Button>
+        </form>
+      )}
+
+      {budgeted.length > 0 && (
+        <section className="flex flex-col gap-3 rounded-xl border bg-card p-5">
+          <div className="flex items-baseline justify-between">
+            <h2 className="font-heading font-medium">Overall</h2>
+            <p className="text-sm text-muted-foreground tabular-nums">
+              {peso(totalSpent)} of {peso(totalBudget)}
+            </p>
+          </div>
+          <ProgressBar pct={totalBudget > 0 ? totalSpent / totalBudget : 0} />
+        </section>
+      )}
+
+      <section className="rounded-xl border bg-card">
+        <h2 className="border-b p-4 font-heading font-medium">By category</h2>
+        <ul className="divide-y">
+          {rows.map((row) => (
+            <BudgetItem key={row.categoryId} row={row} />
+          ))}
+        </ul>
+      </section>
+    </div>
+  )
+}
