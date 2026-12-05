@@ -28,10 +28,13 @@ export async function register(
   _prev: AuthState,
   formData: FormData
 ): Promise<AuthState> {
+  const name = String(formData.get("name") ?? "").trim()
   const email = String(formData.get("email") ?? "").trim()
   const password = String(formData.get("password") ?? "")
   const confirm = String(formData.get("confirm") ?? "")
 
+  if (!name) return { error: "Enter your name." }
+  if (name.length > 60) return { error: "Keep your name under 60 characters." }
   if (!email) return { error: "Enter your email." }
   if (password.length < 8)
     return { error: "Password must be at least 8 characters." }
@@ -43,7 +46,10 @@ export async function register(
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${origin}/auth/callback` },
+    options: {
+      emailRedirectTo: `${origin}/auth/callback`,
+      data: { full_name: name },
+    },
   })
   if (error) return { error: error.message }
 

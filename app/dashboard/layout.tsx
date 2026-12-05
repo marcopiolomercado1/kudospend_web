@@ -2,14 +2,28 @@ import Link from "next/link"
 import { Star } from "lucide-react"
 
 import { AppNav } from "@/components/app-nav"
-import { Button } from "@/components/ui/button"
-import { logout } from "@/lib/actions/auth"
+import { UserMenu } from "@/components/user-menu"
+import { createClient } from "@/lib/supabase/server"
 
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const supabase = await createClient()
+  const [
+    {
+      data: { user },
+    },
+    { data: profile },
+  ] = await Promise.all([
+    supabase.auth.getUser(),
+    supabase.from("profiles").select("display_name").maybeSingle(),
+  ])
+
+  const email = user?.email ?? ""
+  const name = profile?.display_name || email.split("@")[0] || "Account"
+
   return (
     <div className="min-h-svh">
       <header className="border-b">
@@ -22,11 +36,7 @@ export default function DashboardLayout({
             <span className="hidden sm:inline">Kudospend</span>
           </Link>
           <AppNav />
-          <form action={logout}>
-            <Button type="submit" variant="ghost" size="sm">
-              Log out
-            </Button>
-          </form>
+          <UserMenu name={name} email={email} />
         </div>
       </header>
       <main className="mx-auto max-w-5xl p-4 md:p-6">{children}</main>

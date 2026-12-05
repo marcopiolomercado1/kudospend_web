@@ -39,6 +39,19 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 
       <CardContent>
         <form action={formAction} className="flex flex-col gap-4">
+          {!isLogin && (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="name">Name</Label>
+              <Input
+                id="name"
+                name="name"
+                autoComplete="name"
+                maxLength={60}
+                required
+              />
+            </div>
+          )}
+
           <div className="flex flex-col gap-2">
             <Label htmlFor="email">Email</Label>
             <Input

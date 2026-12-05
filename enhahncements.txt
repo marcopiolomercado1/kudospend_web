@@ -25,3 +25,92 @@ Phase C: Polish that makes it feel better
 Later, or not at all
 Later: custom categories, recurring bills, Google login, installable PWA, withdrawing from a goal.
 Skip for now: multi-currency, bank or e-wallet sync, AI tips, shared budgets, PDF export.
+
+1. Custom subcategories (parent → child)
+
+Model. Your default categories stay as the parents (Food, Transport, Bills...). Users add their own children under them, for example Food → Groceries, Food → Coffee. This is a hierarchy one level deep, and I'd keep it that way. Custom ones can only be children, not new top-level categories, for two reasons:
+
+Every transaction then rolls up to a stable parent, which keeps budgets, charts, and the PDF clean.
+If someone needs a brand new bucket, they can put it under "Other" or the closest parent.
+
+Rules, enforced in the database as well as the form:
+
+A child has the same type (expense or income) as its parent.
+A child's parent must be a default category.
+Names are unique per parent, ignoring case.
+A soft cap on how many custom categories one user can make.
+
+Edit and delete:
+
+Rename any time. Past transactions follow automatically, since they point at the category and not its name.
+The parent is fixed after creation. Moving a child silently rewrites old reports.
+Deleting a child moves its transactions up to the parent (today a deleted category would turn them into "Uncategorized"). Nothing gets lost.
+Default categories can't be edited or deleted. Hiding unused defaults could come later.
+
+What it touches:
+
+The category dropdown becomes grouped, with the parent as a heading and its children listed under it.
+Budgets stay on parents. Spending in any child counts toward its parent's budget, so there's no double counting.
+The period summary function returns the roll-up plus the child detail, which is what lets charts drill down.
+Child categories show their parent's icon.
+CSV export gets Category and Subcategory columns.
+A new Categories screen lists parents with their children and add, rename, and delete controls.
+
+Effort: medium. Nothing existing breaks, because your current categories simply have no parent.
+
+2. Recurring bills (Netflix and similar)
+
+The key decision is auto-post vs. confirm. I'd go with confirm:
+
+Each bill is a template: name, amount, category, how often (weekly, monthly, or yearly), next due date, and active or paused.
+The dashboard and a Bills page show what's due soon and what's overdue.
+You tap Mark paid to create the expense (amount and date editable, defaulting to the due date) and push the next due date forward. Skip moves it forward without a transaction.
+
+Why not post automatically:
+
+Real life diverges. Prices change, a payment fails, you cancel.
+Bots shouldn't earn streak and kudos. Logging should stay a deliberate action.
+It needs no scheduler or cron, just one atomic database step that records the payment and advances the date, so a double-tap can't create duplicates.
+
+Details that matter:
+
+Store the intended day of month separately from the next due date. Otherwise a bill due on the 31st drifts permanently to the 28th after one February.
+Show a monthly-equivalent total. "Your subscriptions cost ₱X/month" is cheap to compute and a useful insight.
+Optionally show "Available after upcoming bills" on the overview.
+Reminders are in-app only for now. Email or push can come later.
+The same table can later carry recurring income (salary) and savings deposits, so I'd keep that door open.
+
+Effort: medium. It depends on categories, because bills can be assigned to subcategories like Entertainment → Streaming.
+
+3. Reporting, charts, and PDF
+
+A Reports page driven by the same month/year selector, reading from the summary function. Contents:
+
+The overview card and month-by-month chart you already have.
+Where the money went: horizontal bars sorted largest first, with amount and percentage. Tapping a parent expands its children. Bars read better on mobile than a donut with crowded labels, and they need no new library. If you want a donut or a trend line, we'd add one chart library (Recharts) then.
+Comparison with the previous period (▲▼).
+Top 5 largest expenses.
+Budget vs. actual for the month, and a savings rate (savings ÷ income).
+
+PDF. The options, from simplest to heaviest:
+
+Print-optimized report page with a "Download PDF" button that opens the browser's print dialog (Save as PDF). It costs no dependencies, and the charts match the screen exactly. I'd force a light theme and keep the bar colors from being dropped. The tradeoff is that it isn't a true one-click file download.
+A generated PDF (@react-pdf/renderer on the server) gives a real one-click file, but it's a second layout to maintain and the charts must be redrawn. The ₱ sign isn't in standard PDF fonts, so a font would need embedding.
+Screenshot-style libraries like html2canvas are a trap. They blur text and they break on modern oklch colors, which your shadcn theme uses.
+Headless Chrome is heavy and flaky on serverless hosting.
+
+I'd start with the print version. Everything is text and tables, so it stays readable and copyable. If people want a one-click file or monthly emailed reports later, the same data feeds a generated version.
+
+Effort: small to medium for the page, small for print PDF.
+
+Suggested order
+Categories, because reports roll up by parent and bills reference categories
+Recurring bills
+Reports page, then the PDF. This goes last because a PDF freezes a layout around your data model, so it's best built once categories and bills have settled.
+
+
+Account menu with the name field (small)
+Goal withdrawals (small to medium)
+Custom subcategories (medium)
+Recurring bills (medium)
+Reports, then the PDF (medium)
