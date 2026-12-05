@@ -6,10 +6,22 @@ import { createClient } from "@/lib/supabase/server"
 
 export default async function TransactionsPage() {
   const supabase = await createClient()
-  const [{ data: categories }, transactions] = await Promise.all([
-    supabase.from("categories").select("id, name, type").order("name"),
-    getTransactions(50),
-  ])
+  const [{ data: categories }, { data: goals }, transactions] =
+    await Promise.all([
+      supabase.from("categories").select("id, name, type").order("name"),
+      supabase
+        .from("goals")
+        .select("id, name, saved_amount, target_amount")
+        .order("created_at", { ascending: false }),
+      getTransactions(50),
+    ])
+
+  console.log("Categories response:", categories)
+
+  // only goals that aren't finished can take new savings
+  const openGoals = (goals ?? [])
+    .filter((g) => Number(g.saved_amount) < Number(g.target_amount))
+    .map((g) => ({ id: g.id, name: g.name }))
 
   return (
     <div className="flex flex-col gap-6">
@@ -20,6 +32,7 @@ export default async function TransactionsPage() {
           <h2 className="mb-4 font-heading font-medium">Add transaction</h2>
           <TransactionForm
             categories={categories ?? []}
+            goals={openGoals}
             today={manilaToday()}
           />
         </section>

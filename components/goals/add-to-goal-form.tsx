@@ -1,7 +1,7 @@
 "use client"
 
 import { useActionState, useEffect } from "react"
-import { Loader2, Trophy } from "lucide-react"
+import { Loader2, Trophy, Star } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -20,9 +20,14 @@ export function AddToGoalForm({ goalId }: { goalId: string }) {
     const points = state.points ?? 0
     const badges = state.badges ?? []
 
-    if (points > 0) {
-      toast.success(`Goal reached! +${points} kudos`, {
+    if (state.reached) {
+      toast.success("Goal reached!", {
+        description: `+${points} kudos`,
         icon: <Trophy className="size-4 text-primary" />,
+      })
+    } else if (points > 0) {
+      toast.success(`+${points} kudos`, {
+        icon: <Star className="size-4 fill-primary text-primary" />,
       })
     } else if (badges.length === 0) {
       toast.success("Added to goal")

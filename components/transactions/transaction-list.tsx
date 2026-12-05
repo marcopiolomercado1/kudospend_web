@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react"
+import { PiggyBank, Trash2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { deleteTransaction } from "@/lib/actions/transactions"
@@ -25,9 +25,16 @@ export function TransactionList({
   return (
     <ul className="divide-y">
       {transactions.map((t) => {
-        const category = t.categories?.name ?? "Uncategorized"
-        const Icon = getCategoryIcon(t.categories?.name ?? "")
-        const isExpense = t.type === "expense"
+        const isSavings = t.type === "savings"
+        const isIncome = t.type === "income"
+        const label = isSavings
+          ? t.goals?.name
+            ? `Savings · ${t.goals.name}`
+            : "Savings"
+          : (t.categories?.name ?? "Uncategorized")
+        const Icon = isSavings
+          ? PiggyBank
+          : getCategoryIcon(t.categories?.name ?? "")
 
         return (
           <li key={t.id} className="flex items-center gap-3 p-4">
@@ -35,21 +42,20 @@ export function TransactionList({
               <Icon className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium">{t.note || label}</p>
               <p className="text-xs text-muted-foreground">
-                {t.note ? `${category} · ` : ""}
+                {t.note ? `${label} · ` : ""}
                 {shortDate(t.date)}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {category} · {shortDate(t.date)}
               </p>
             </div>
             <span
               className={cn(
                 "text-sm font-medium tabular-nums",
-                !isExpense && "text-emerald-500"
+                isIncome && "text-emerald-500",
+                isSavings && "text-primary"
               )}
             >
-              {isExpense ? "−" : "+"}
+              {isIncome ? "+" : "−"}
               {peso(Number(t.amount))}
             </span>
             {deletable && (

@@ -1,0 +1,27 @@
+Phase A: Overview, periods, and export (do first)
+#	Feature	Size
+1	Savings as a transaction type. Add a "Savings" option linked to a goal, keep goal progress in sync, and migrate existing goal balances as opening entries.	Medium
+2	Period summary function. One database function that returns income, expenses, savings, category totals, and month totals for a date range.	Small
+3	Monthly financial overview card. Income, Expenses, Savings, and Available (= Income − Expenses − Savings), plus the "Where the money went" bar. It handles the overspent and no-income cases.	Medium
+4	Period selector. Month with prev/next arrows, plus a Year toggle. The period lives in the URL and drives the dashboard and the transactions page.	Medium
+5	CSV export for the selected period.	Small
+6	Yearly view. The same overview card plus a month-by-month income vs. expenses chart.	Small
+
+Steps 1 and 2 are mostly SQL and server code, so I'd do them together. After that the UI work moves quickly.
+
+Phase B: Before you share the app with anyone
+#	Feature	Size
+7	Edit transactions, plus a delete confirmation.	Small
+8	Forgot-password flow. Right now there's no way back in if someone forgets their password.	Small
+9	Empty states and a first-run checklist (add a transaction, set a budget, create a goal).	Small
+10	Two-account RLS test to confirm data is properly isolated. This is a test, not a feature.	Small
+Phase C: Polish that makes it feel better
+#	Feature	Size
+11	Global quick-add "+" button that opens the transaction form from any page.	Medium
+12	Category breakdown on the dashboard as simple bars.	Small
+13	Budgets and goals at a glance on the dashboard.	Small
+14	Type and category filters on the transactions page.	Small
+15	More default categories (Rent, Groceries, Load/Internet). Just seed data.	Tiny
+Later, or not at all
+Later: custom categories, recurring bills, Google login, installable PWA, withdrawing from a goal.
+Skip for now: multi-currency, bank or e-wallet sync, AI tips, shared budgets, PDF export.

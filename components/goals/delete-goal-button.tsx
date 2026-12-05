@@ -12,7 +12,11 @@ export function DeleteGoalButton() {
       size="icon"
       aria-label="Delete goal"
       onClick={(e) => {
-        if (!window.confirm("Delete this goal and its saved progress?"))
+        if (
+          !window.confirm(
+            "Delete this goal? Your past savings entries stay in your history."
+          )
+        )
           e.preventDefault()
       }}
     >

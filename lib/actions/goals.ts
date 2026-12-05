@@ -3,11 +3,13 @@
 import { revalidatePath } from "next/cache"
 
 import { kudosDiff, kudosSnapshot } from "@/lib/kudos"
+import { manilaToday } from "@/lib/format"
 import { createClient } from "@/lib/supabase/server"
 
 export type GoalState = { error?: string; success?: boolean } | undefined
 export type SaveState =
-  { error?: string; points?: number; badges?: string[] } | undefined
+  | { error?: string; reached?: boolean; points?: number; badges?: string[] }
+  | undefined
 
 export async function createGoal(
   _prev: GoalState,
@@ -44,28 +46,36 @@ export async function addToGoal(
     return { error: "Enter an amount greater than 0." }
 
   const supabase = await createClient()
-  const { data: goal } = await supabase
+  const { data: goalBefore } = await supabase
     .from("goals")
-    .select("saved_amount")
+    .select("completed_at")
     .eq("id", goalId)
     .maybeSingle()
-  if (!goal) return { error: "Goal not found." }
+  if (!goalBefore) return { error: "Goal not found." }
 
   const before = await kudosSnapshot(supabase)
 
   const { error } = await supabase
-    .from("goals")
-    .update({
-      saved_amount:
-        Math.round((Number(goal.saved_amount) + amount) * 100) / 100,
-    })
-    .eq("id", goalId)
+    .from("transactions")
+    .insert({ type: "savings", goal_id: goalId, amount, date: manilaToday() })
   if (error) return { error: error.message }
 
-  const earned = kudosDiff(before, await kudosSnapshot(supabase))
+  const [after, { data: goalAfter }] = await Promise.all([
+    kudosSnapshot(supabase),
+    supabase
+      .from("goals")
+      .select("completed_at")
+      .eq("id", goalId)
+      .maybeSingle(),
+  ])
+  const earned = kudosDiff(before, after)
 
   revalidatePath("/dashboard", "layout")
-  return { points: earned.points, badges: earned.badges }
+  return {
+    reached: !goalBefore.completed_at && !!goalAfter?.completed_at,
+    points: earned.points,
+    badges: earned.badges,
+  }
 }
 
 export async function deleteGoal(formData: FormData) {
