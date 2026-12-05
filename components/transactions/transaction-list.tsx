@@ -1,6 +1,8 @@
-import { PiggyBank, Trash2 } from "lucide-react"
+import Link from "next/link"
+import { Pencil, PiggyBank } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
+import { DeleteTransactionButton } from "@/components/transactions/delete-transaction-button"
+import { buttonVariants } from "@/components/ui/button"
 import { deleteTransaction } from "@/lib/actions/transactions"
 import { getCategoryIcon } from "@/lib/category-icons"
 import type { TransactionRow } from "@/lib/data/transactions"
@@ -10,9 +12,13 @@ import { cn } from "@/lib/utils"
 export function TransactionList({
   transactions,
   deletable = false,
+  editQuery,
+  editingId,
 }: {
   transactions: TransactionRow[]
   deletable?: boolean
+  editQuery?: string // the current period query, e.g. "?month=2026-12"; enables the edit link
+  editingId?: string
 }) {
   if (transactions.length === 0) {
     return (
@@ -37,7 +43,13 @@ export function TransactionList({
           : getCategoryIcon(t.categories?.name ?? "")
 
         return (
-          <li key={t.id} className="flex items-center gap-3 p-4">
+          <li
+            key={t.id}
+            className={cn(
+              "flex items-center gap-3 p-4",
+              t.id === editingId && "bg-muted/50"
+            )}
+          >
             <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
               <Icon className="size-4" />
             </div>
@@ -58,17 +70,27 @@ export function TransactionList({
               {isIncome ? "+" : "−"}
               {peso(Number(t.amount))}
             </span>
+
+            {editQuery && (
+              <Link
+                href={`/dashboard/transactions${editQuery}&edit=${t.id}`}
+                aria-label="Edit transaction"
+                className={buttonVariants({ variant: "ghost", size: "icon" })}
+              >
+                <Pencil className="size-4" />
+              </Link>
+            )}
+
             {deletable && (
               <form action={deleteTransaction}>
                 <input type="hidden" name="id" value={t.id} />
-                <Button
-                  type="submit"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Delete transaction"
-                >
-                  <Trash2 className="size-4" />
-                </Button>
+                <DeleteTransactionButton
+                  message={
+                    isSavings
+                      ? "Delete this savings entry? The goal's saved amount will go down."
+                      : "Delete this transaction?"
+                  }
+                />
               </form>
             )}
           </li>

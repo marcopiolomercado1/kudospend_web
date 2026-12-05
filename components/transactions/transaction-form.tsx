@@ -5,10 +5,14 @@ import Link from "next/link"
 import { Loader2, Star, Trophy } from "lucide-react"
 import { toast } from "sonner"
 
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { addTransaction, type TxState } from "@/lib/actions/transactions"
+import {
+  addTransaction,
+  updateTransaction,
+  type TxState,
+} from "@/lib/actions/transactions"
 
 const fieldClass =
   "h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
@@ -16,6 +20,16 @@ const fieldClass =
 type TxType = "expense" | "income" | "savings"
 type Category = { id: string; name: string; type: "expense" | "income" }
 type Goal = { id: string; name: string }
+
+export type EditingTransaction = {
+  id: string
+  type: TxType
+  amount: number
+  date: string
+  note: string | null
+  category_id: string | null
+  goal_id: string | null
+}
 
 const TYPES: TxType[] = ["expense", "income", "savings"]
 const PLACEHOLDER: Record<TxType, string> = {
@@ -28,19 +42,25 @@ export function TransactionForm({
   categories,
   goals,
   today,
+  editing,
+  listHref,
 }: {
   categories: Category[]
   goals: Goal[]
   today: string
+  editing?: EditingTransaction
+  listHref?: string // where Cancel and a finished edit return to
 }) {
   const [state, formAction, pending] = useActionState<TxState, FormData>(
-    addTransaction,
+    editing ? updateTransaction : addTransaction,
     undefined
   )
-  const [type, setType] = useState<TxType>("expense")
+  const [type, setType] = useState<TxType>(editing?.type ?? "expense")
 
   const options = categories.filter((c) => c.type === type)
   const noGoals = type === "savings" && goals.length === 0
+  const categoryDefault =
+    editing && editing.type === type ? (editing.category_id ?? "") : ""
 
   useEffect(() => {
     const k = state?.kudos
@@ -64,6 +84,13 @@ export function TransactionForm({
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
+      {editing && (
+        <>
+          <input type="hidden" name="id" value={editing.id} />
+          <input type="hidden" name="return_to" value={listHref ?? ""} />
+        </>
+      )}
+
       <div className="grid grid-cols-3 gap-2">
         {TYPES.map((t) => (
           <label key={t}>
@@ -92,6 +119,7 @@ export function TransactionForm({
           step="0.01"
           min="0.01"
           placeholder="0.00"
+          defaultValue={editing?.amount}
           required
         />
       </div>
@@ -114,7 +142,7 @@ export function TransactionForm({
               id="goal_id"
               name="goal_id"
               className={fieldClass}
-              defaultValue={goals[0].id}
+              defaultValue={editing?.goal_id ?? goals[0].id}
               required
             >
               {goals.map((g) => (
@@ -134,7 +162,7 @@ export function TransactionForm({
             id="category_id"
             name="category_id"
             className={fieldClass}
-            defaultValue=""
+            defaultValue={categoryDefault}
           >
             <option value="">Uncategorized</option>
             {options.map((c) => (
@@ -152,14 +180,19 @@ export function TransactionForm({
           id="date"
           name="date"
           type="date"
-          defaultValue={today}
+          defaultValue={editing?.date ?? today}
           required
         />
       </div>
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="note">Note (optional)</Label>
-        <Input id="note" name="note" placeholder={PLACEHOLDER[type]} />
+        <Input
+          id="note"
+          name="note"
+          placeholder={PLACEHOLDER[type]}
+          defaultValue={editing?.note ?? ""}
+        />
       </div>
 
       {state?.error && (
@@ -167,14 +200,24 @@ export function TransactionForm({
           {state.error}
         </p>
       )}
-      {state?.success && (
+      {!editing && state?.success && (
         <p className="text-sm text-muted-foreground">Saved. Nice work!</p>
       )}
 
-      <Button type="submit" disabled={pending || noGoals}>
-        {pending && <Loader2 className="animate-spin" />}
-        Add {type}
-      </Button>
+      <div className="flex gap-2">
+        <Button type="submit" className="flex-1" disabled={pending || noGoals}>
+          {pending && <Loader2 className="animate-spin" />}
+          {editing ? "Save changes" : `Add ${type}`}
+        </Button>
+        {editing && (
+          <Link
+            href={listHref ?? "/dashboard/transactions"}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Cancel
+          </Link>
+        )}
+      </div>
     </form>
   )
 }
