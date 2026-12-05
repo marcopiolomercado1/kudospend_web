@@ -4,12 +4,14 @@ import { Flame, Star, type LucideIcon } from "lucide-react"
 import { BudgetAlerts } from "@/components/budgets/budget-alerts"
 import { OverviewCard } from "@/components/dashboard/overview-card"
 import { KudosToast } from "@/components/kudos/kudos-toast"
+import { PeriodSelector } from "@/components/period-selector"
 import { TransactionList } from "@/components/transactions/transaction-list"
 import { buttonVariants } from "@/components/ui/button"
 import { getBudgetOverview } from "@/lib/data/budgets"
 import { getPeriodSummary } from "@/lib/data/summary"
 import { getTransactions } from "@/lib/data/transactions"
-import { manilaToday, monthInfo } from "@/lib/format"
+import { manilaToday } from "@/lib/format"
+import { resolvePeriod } from "@/lib/period"
 import { createClient } from "@/lib/supabase/server"
 
 function Stat({
@@ -32,13 +34,21 @@ function Stat({
   )
 }
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ month?: string | string[]; year?: string | string[] }>
+}) {
   const supabase = await createClient()
   const today = manilaToday()
-  const m = monthInfo(today)
+  const period = resolvePeriod(await searchParams, today)
+  const range = { start: period.start, end: period.end }
   const yesterday = new Date(new Date(`${today}T00:00:00Z`).getTime() - 864e5)
     .toISOString()
     .slice(0, 10)
+
+  // budget alerts only make sense for the month we're actually in
+  const showAlerts = period.kind === "month" && period.isCurrent
 
   // settle last month's budget kudos first so the profile read below sees them
   const { data: settled } = await supabase.rpc("settle_last_month")
@@ -48,9 +58,9 @@ export default async function DashboardPage() {
       .from("profiles")
       .select("points, current_streak, last_log_date")
       .maybeSingle(),
-    getPeriodSummary(m.monthStart, m.nextStart),
-    getTransactions(5),
-    getBudgetOverview(),
+    getPeriodSummary(period.start, period.end),
+    getTransactions(5, range),
+    showAlerts ? getBudgetOverview() : Promise.resolve(null),
   ])
 
   // The stored streak only resets on the next log, so hide it once a day has been missed
@@ -63,17 +73,22 @@ export default async function DashboardPage() {
     <div className="flex flex-col gap-6">
       <KudosToast settled={settled} />
 
-      <div>
+      <div className="flex flex-col gap-4">
         <h1 className="font-heading text-2xl font-semibold">Dashboard</h1>
-        <p className="text-sm text-muted-foreground">{m.label}</p>
+        <PeriodSelector period={period} basePath="/dashboard" />
       </div>
 
-      <BudgetAlerts rows={overview.rows} daysLeft={overview.daysLeft} />
+      {overview && (
+        <BudgetAlerts rows={overview.rows} daysLeft={overview.daysLeft} />
+      )}
 
       <OverviewCard
         summary={summary}
-        title="Monthly financial overview"
-        subtitle={m.label}
+        title={
+          period.kind === "month"
+            ? "Monthly financial overview"
+            : "Yearly financial overview"
+        }
       />
 
       <div className="grid grid-cols-2 gap-4">
@@ -89,7 +104,7 @@ export default async function DashboardPage() {
         <div className="flex items-center justify-between border-b p-4">
           <h2 className="font-heading font-medium">Recent transactions</h2>
           <Link
-            href="/dashboard/transactions"
+            href={`/dashboard/transactions${period.query}`}
             className={buttonVariants({ variant: "outline", size: "sm" })}
           >
             Add / view all
