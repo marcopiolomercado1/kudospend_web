@@ -18,13 +18,14 @@ const fieldClass =
   "h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
 
 type TxType = "expense" | "income" | "savings"
+type Direction = "deposit" | "withdraw"
 type Category = { id: string; name: string; type: "expense" | "income" }
-type Goal = { id: string; name: string }
+type Goal = { id: string; name: string; saved: number; target: number }
 
 export type EditingTransaction = {
   id: string
   type: TxType
-  amount: number
+  amount: number // negative for withdrawals
   date: string
   note: string | null
   category_id: string | null
@@ -56,11 +57,27 @@ export function TransactionForm({
     undefined
   )
   const [type, setType] = useState<TxType>(editing?.type ?? "expense")
+  const [direction, setDirection] = useState<Direction>(
+    editing && editing.amount < 0 ? "withdraw" : "deposit"
+  )
 
   const options = categories.filter((c) => c.type === type)
-  const noGoals = type === "savings" && goals.length === 0
+
+  // deposits go to goals that still have room, withdrawals come from goals that hold money
+  const goalOptions = goals.filter((g) =>
+    g.id === editing?.goal_id
+      ? true
+      : direction === "withdraw"
+        ? g.saved > 0
+        : g.saved < g.target
+  )
+  const noGoals = type === "savings" && goalOptions.length === 0
   const categoryDefault =
     editing && editing.type === type ? (editing.category_id ?? "") : ""
+  const goalDefault =
+    editing?.goal_id && goalOptions.some((g) => g.id === editing.goal_id)
+      ? editing.goal_id
+      : (goalOptions[0]?.id ?? "")
 
   useEffect(() => {
     const k = state?.kudos
@@ -81,6 +98,12 @@ export function TransactionForm({
       })
     )
   }, [state])
+
+  const submitLabel = editing
+    ? "Save changes"
+    : type === "savings" && direction === "withdraw"
+      ? "Withdraw from goal"
+      : `Add ${type}`
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
@@ -109,6 +132,30 @@ export function TransactionForm({
         ))}
       </div>
 
+      {type === "savings" && (
+        <div
+          role="radiogroup"
+          aria-label="Savings action"
+          className="grid grid-cols-2 gap-2"
+        >
+          {(["deposit", "withdraw"] as const).map((d) => (
+            <label key={d}>
+              <input
+                type="radio"
+                name="direction"
+                value={d}
+                checked={direction === d}
+                onChange={() => setDirection(d)}
+                className="peer sr-only"
+              />
+              <span className="block cursor-pointer rounded-md border py-1.5 text-center text-sm capitalize peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:text-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring/50">
+                {d}
+              </span>
+            </label>
+          ))}
+        </div>
+      )}
+
       <div className="flex flex-col gap-2">
         <Label htmlFor="amount">Amount (₱)</Label>
         <Input
@@ -119,7 +166,7 @@ export function TransactionForm({
           step="0.01"
           min="0.01"
           placeholder="0.00"
-          defaultValue={editing?.amount}
+          defaultValue={editing ? Math.abs(editing.amount) : undefined}
           required
         />
       </div>
@@ -127,25 +174,32 @@ export function TransactionForm({
       {type === "savings" ? (
         <div className="flex flex-col gap-2">
           <Label htmlFor="goal_id">Goal</Label>
-          {goals.length === 0 ? (
+          {goalOptions.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No open goals yet.{" "}
-              <Link
-                href="/dashboard/goals"
-                className="text-foreground underline underline-offset-4"
-              >
-                Create one
-              </Link>
+              {direction === "withdraw" ? (
+                "No goal has savings to withdraw yet."
+              ) : (
+                <>
+                  No open goals yet.{" "}
+                  <Link
+                    href="/dashboard/goals"
+                    className="text-foreground underline underline-offset-4"
+                  >
+                    Create one
+                  </Link>
+                </>
+              )}
             </p>
           ) : (
             <select
+              key={direction}
               id="goal_id"
               name="goal_id"
               className={fieldClass}
-              defaultValue={editing?.goal_id ?? goals[0].id}
+              defaultValue={goalDefault}
               required
             >
-              {goals.map((g) => (
+              {goalOptions.map((g) => (
                 <option key={g.id} value={g.id}>
                   {g.name}
                 </option>
@@ -207,7 +261,7 @@ export function TransactionForm({
       <div className="flex gap-2">
         <Button type="submit" className="flex-1" disabled={pending || noGoals}>
           {pending && <Loader2 className="animate-spin" />}
-          {editing ? "Save changes" : `Add ${type}`}
+          {submitLabel}
         </Button>
         {editing && (
           <Link

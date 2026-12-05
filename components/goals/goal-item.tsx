@@ -3,6 +3,7 @@ import { CircleCheck, PiggyBank } from "lucide-react"
 import { ProgressBar } from "@/components/budgets/progress-bar"
 import { AddToGoalForm } from "@/components/goals/add-to-goal-form"
 import { DeleteGoalButton } from "@/components/goals/delete-goal-button"
+import { WithdrawForm } from "@/components/goals/withdraw-form"
 import { deleteGoal } from "@/lib/actions/goals"
 import { daysUntil, peso } from "@/lib/format"
 
@@ -17,16 +18,23 @@ export type GoalRow = {
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
 
-export function GoalItem({ goal }: { goal: GoalRow }) {
+export function GoalItem({
+  goal,
+  categories,
+}: {
+  goal: GoalRow
+  categories: { id: string; name: string }[]
+}) {
   const target = Number(goal.target_amount)
   const saved = Number(goal.saved_amount)
   const pct = target > 0 ? saved / target : 0
-  const done = saved >= target
+  const full = saved >= target
+  const reached = !!goal.completed_at || full
   const remaining = Math.max(target - saved, 0)
   const days = goal.deadline ? daysUntil(goal.deadline) : null
 
   let hint: string | null = null
-  if (!done && days !== null) {
+  if (!full && days !== null) {
     if (days < 0) hint = `Deadline passed ${plural(-days, "day")} ago`
     else if (days === 0) hint = "Due today"
     else {
@@ -47,7 +55,7 @@ export function GoalItem({ goal }: { goal: GoalRow }) {
             {peso(saved)} of {peso(target)}
           </p>
         </div>
-        {done && (
+        {reached && (
           <span className="flex items-center gap-1 text-xs text-emerald-500">
             <CircleCheck className="size-4" />
             Reached
@@ -62,7 +70,19 @@ export function GoalItem({ goal }: { goal: GoalRow }) {
       <ProgressBar pct={pct} variant="goal" />
 
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-      {!done && <AddToGoalForm goalId={goal.id} />}
+
+      {(!full || saved > 0) && (
+        <div className="flex flex-col gap-2">
+          {!full && <AddToGoalForm goalId={goal.id} />}
+          {saved > 0 && (
+            <WithdrawForm
+              goalId={goal.id}
+              saved={saved}
+              categories={categories}
+            />
+          )}
+        </div>
+      )}
     </li>
   )
 }

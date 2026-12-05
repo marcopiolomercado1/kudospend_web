@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache"
 
 import { kudosDiff, kudosSnapshot } from "@/lib/kudos"
-import { manilaToday } from "@/lib/format"
+import { manilaToday, peso } from "@/lib/format"
 import { createClient } from "@/lib/supabase/server"
+import { friendlyDbError } from "@/lib/db-errors"
 
 export type GoalState = { error?: string; success?: boolean } | undefined
 export type SaveState =
@@ -85,4 +86,78 @@ export async function deleteGoal(formData: FormData) {
   const supabase = await createClient()
   await supabase.from("goals").delete().eq("id", id)
   revalidatePath("/dashboard", "layout")
+}
+
+export type WithdrawState =
+  | {
+      error?: string
+      withdrawn?: number
+      spent?: boolean
+      points?: number
+      badges?: string[]
+    }
+  | undefined
+
+export async function withdrawFromGoal(
+  _prev: WithdrawState,
+  formData: FormData
+): Promise<WithdrawState> {
+  const goalId = String(formData.get("goal_id") ?? "")
+  const amount = Number(formData.get("amount"))
+  const spent = formData.get("spent") === "on"
+  const categoryId = String(formData.get("category_id") ?? "")
+
+  if (!goalId) return { error: "Goal not found." }
+  if (!Number.isFinite(amount) || amount <= 0)
+    return { error: "Enter an amount greater than 0." }
+
+  const supabase = await createClient()
+  const { data: goal } = await supabase
+    .from("goals")
+    .select("name, saved_amount")
+    .eq("id", goalId)
+    .maybeSingle()
+  if (!goal) return { error: "Goal not found." }
+
+  const saved = Number(goal.saved_amount)
+  if (amount > saved)
+    return { error: `You only have ${peso(saved)} saved in ${goal.name}.` }
+
+  const date = manilaToday()
+  const rows = [
+    {
+      type: "savings",
+      amount: -amount,
+      goal_id: goalId,
+      category_id: null,
+      note: spent ? `Used for ${goal.name}` : null,
+      date,
+    },
+  ]
+  if (spent) {
+    rows.push({
+      type: "expense",
+      amount,
+      goal_id: null as unknown as string,
+      category_id: (categoryId || null) as unknown as null,
+      note: `From ${goal.name}`,
+      date,
+    })
+  }
+
+  const before = await kudosSnapshot(supabase)
+
+  // one request = one database statement, so both entries save together or not at all
+  const { error } = await supabase.from("transactions").insert(rows)
+  if (error) return { error: friendlyDbError(error) }
+
+  const earned = kudosDiff(before, await kudosSnapshot(supabase))
+
+  revalidatePath("/dashboard", "layout")
+  return {
+    withdrawn: amount,
+    spent,
+    points: earned.points,
+    badges: earned.badges,
+  }
 }

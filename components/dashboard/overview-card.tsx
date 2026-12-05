@@ -48,20 +48,23 @@ export function OverviewCard({
   title,
   subtitle,
 }: {
-  summary: Pick<PeriodSummary, "income" | "expenses" | "savings" | "available">
+  summary: Pick<
+    PeriodSummary,
+    "income" | "expenses" | "deposits" | "withdrawals" | "available"
+  >
   title: string
   subtitle?: string
 }) {
-  const { income, expenses, savings, available } = summary
+  const { income, expenses, deposits, withdrawals, available } = summary
   const overspent = available < 0
 
-  // Normal period: the bar is split relative to income.
-  // Overspent period: relative to total outflow, so the bar still makes sense.
-  const base = overspent ? expenses + savings : income
+  // Normal period: the bar is split relative to everything that came in (income + goal withdrawals).
+  // Overspent period: relative to everything that went out, so the bar still makes sense.
+  const base = overspent ? expenses + deposits : income + withdrawals
   const hasData = base > 0
 
   const ePct = hasData ? Math.round((expenses / base) * 100) : 0
-  const sPct = hasData ? Math.round((savings / base) * 100) : 0
+  const sPct = hasData ? Math.round((deposits / base) * 100) : 0
   const aPct = overspent ? 0 : Math.max(0, 100 - ePct - sPct)
   const width = (n: number) => `${hasData ? (n / base) * 100 : 0}%`
 
@@ -74,27 +77,35 @@ export function OverviewCard({
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-x-4 gap-y-5">
-        <Figure
-          label="Total income"
-          value={pesoClean(income)}
-          className="text-emerald-500"
-        />
-        <Figure
-          label="Expenses"
-          value={pesoClean(expenses)}
-          className="text-destructive"
-        />
-        <Figure
-          label="Savings allocated"
-          value={pesoClean(savings)}
-          className="text-primary"
-        />
-        <Figure
-          label={overspent ? "Overspent by" : "Available balance"}
-          value={pesoClean(Math.abs(available))}
-          className={overspent ? "text-destructive" : "text-emerald-500"}
-        />
+      <div className="flex flex-col gap-3">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-5">
+          <Figure
+            label="Total income"
+            value={pesoClean(income)}
+            className="text-emerald-500"
+          />
+          <Figure
+            label="Expenses"
+            value={pesoClean(expenses)}
+            className="text-destructive"
+          />
+          <Figure
+            label="Savings allocated"
+            value={pesoClean(deposits)}
+            className="text-primary"
+          />
+          <Figure
+            label={overspent ? "Overspent by" : "Available balance"}
+            value={pesoClean(Math.abs(available))}
+            className={overspent ? "text-destructive" : "text-emerald-500"}
+          />
+        </div>
+        {withdrawals > 0 && (
+          <p className="text-xs text-muted-foreground">
+            Available includes {pesoClean(withdrawals)} withdrawn from your
+            goals.
+          </p>
+        )}
       </div>
 
       <div className="border-t pt-5">
@@ -107,7 +118,7 @@ export function OverviewCard({
               aria-label={
                 overspent
                   ? `Expenses ${ePct}%, savings ${sPct}% of what you spent and saved`
-                  : `Expenses ${ePct}%, savings ${sPct}%, available ${aPct}% of income`
+                  : `Expenses ${ePct}%, savings ${sPct}%, available ${aPct}% of what came in`
               }
               className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full bg-muted"
             >
@@ -117,8 +128,11 @@ export function OverviewCard({
                   style={{ width: width(expenses) }}
                 />
               )}
-              {savings > 0 && (
-                <div className="bg-primary" style={{ width: width(savings) }} />
+              {deposits > 0 && (
+                <div
+                  className="bg-primary"
+                  style={{ width: width(deposits) }}
+                />
               )}
               {!overspent && available > 0 && (
                 <div

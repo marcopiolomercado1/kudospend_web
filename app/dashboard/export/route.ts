@@ -61,14 +61,15 @@ export async function GET(request: Request) {
   for (const t of rows) {
     const category =
       t.type === "savings" ? "" : (t.categories?.name ?? "Uncategorized")
+    const withdrawal = t.type === "savings" && Number(t.amount) < 0
     lines.push(
       [
         t.date,
-        t.type,
+        withdrawal ? "withdrawal" : t.type,
         text(category),
         text(t.goals?.name ?? ""),
         text(t.note ?? ""),
-        Number(t.amount).toFixed(2),
+        Math.abs(Number(t.amount)).toFixed(2),
       ].join(",")
     )
   }

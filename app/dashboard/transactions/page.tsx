@@ -80,7 +80,12 @@ export default async function TransactionsPage({
           <TransactionForm
             key={editing?.id ?? "new"}
             categories={catRes.data ?? []}
-            goals={openGoals}
+            goals={(goalRes.data ?? []).map((g) => ({
+              id: g.id,
+              name: g.name,
+              saved: Number(g.saved_amount),
+              target: Number(g.target_amount),
+            }))}
             today={today}
             editing={editing}
             listHref={`/dashboard/transactions${period.query}`}

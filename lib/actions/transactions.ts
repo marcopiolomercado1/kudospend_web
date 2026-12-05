@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
+import { friendlyDbError } from "@/lib/db-errors"
 import { manilaToday } from "@/lib/format"
 import { kudosDiff, kudosSnapshot } from "@/lib/kudos"
 import { resolvePeriod } from "@/lib/period"
@@ -11,12 +12,14 @@ import { createClient } from "@/lib/supabase/server"
 export type Kudos = { points: number; streak: number; badges: string[] }
 export type TxState =
   { error?: string; success?: boolean; kudos?: Kudos } | undefined
+export type DeleteState = { error?: string } | undefined
 
 const BASE = "/dashboard/transactions"
 
 function parse(formData: FormData) {
   const amount = Number(formData.get("amount"))
   const type = String(formData.get("type"))
+  const direction = String(formData.get("direction") ?? "deposit")
   const categoryId = String(formData.get("category_id") ?? "")
   const goalId = String(formData.get("goal_id") ?? "")
   const date = String(formData.get("date") ?? "")
@@ -28,13 +31,13 @@ function parse(formData: FormData) {
   if (type !== "expense" && type !== "income" && type !== "savings") {
     return { error: "Pick expense, income, or savings." } as const
   }
-  if (type === "savings" && !goalId)
-    return { error: "Pick a goal to save toward." } as const
+  if (type === "savings" && !goalId) return { error: "Pick a goal." } as const
 
   return {
     row: {
       type,
-      amount,
+      // a withdrawal is stored as a negative savings entry
+      amount: type === "savings" && direction === "withdraw" ? -amount : amount,
       category_id: type === "savings" ? null : categoryId || null,
       goal_id: type === "savings" ? goalId : null,
       note: note || null,
@@ -68,7 +71,7 @@ export async function addTransaction(
   const before = await kudosSnapshot(supabase)
 
   const { error } = await supabase.from("transactions").insert(parsed.row)
-  if (error) return { error: error.message }
+  if (error) return { error: friendlyDbError(error) }
 
   const earned = kudosDiff(before, await kudosSnapshot(supabase))
 
@@ -99,18 +102,24 @@ export async function updateTransaction(
     .eq("id", id)
     .select("id")
     .maybeSingle()
-  if (error) return { error: error.message }
+  if (error) return { error: friendlyDbError(error) }
   if (!data) return { error: "Transaction not found." }
 
   revalidatePath("/dashboard", "layout")
   redirect(listUrlFor(returnTo, parsed.row.date))
 }
 
-export async function deleteTransaction(formData: FormData) {
+export async function deleteTransaction(
+  _prev: DeleteState,
+  formData: FormData
+): Promise<DeleteState> {
   const id = String(formData.get("id") ?? "")
-  if (!id) return
+  if (!id) return { error: "Transaction not found." }
 
   const supabase = await createClient()
-  await supabase.from("transactions").delete().eq("id", id)
+  const { error } = await supabase.from("transactions").delete().eq("id", id)
+  if (error) return { error: friendlyDbError(error) }
+
   revalidatePath("/dashboard", "layout")
+  return undefined
 }

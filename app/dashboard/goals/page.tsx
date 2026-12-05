@@ -1,4 +1,5 @@
 import { PiggyBank } from "lucide-react"
+
 import { EmptyState } from "@/components/empty-state"
 import { GoalForm } from "@/components/goals/goal-form"
 import { GoalItem, type GoalRow } from "@/components/goals/goal-item"
@@ -7,16 +8,25 @@ import { createClient } from "@/lib/supabase/server"
 
 export default async function GoalsPage() {
   const supabase = await createClient()
-  const { data } = await supabase
-    .from("goals")
-    .select("id, name, target_amount, saved_amount, deadline, completed_at")
-    .order("created_at", { ascending: false })
 
-  const goals = ((data ?? []) as GoalRow[]).sort(
+  const [goalRes, catRes] = await Promise.all([
+    supabase
+      .from("goals")
+      .select("id, name, target_amount, saved_amount, deadline, completed_at")
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("categories")
+      .select("id, name")
+      .eq("type", "expense")
+      .order("name"),
+  ])
+
+  const goals = ((goalRes.data ?? []) as GoalRow[]).sort(
     (a, b) =>
       Number(Number(a.saved_amount) >= Number(a.target_amount)) -
       Number(Number(b.saved_amount) >= Number(b.target_amount))
   )
+  const categories = catRes.data ?? []
   const totalSaved = goals.reduce((s, g) => s + Number(g.saved_amount), 0)
 
   return (
@@ -47,7 +57,7 @@ export default async function GoalsPage() {
           ) : (
             <ul className="divide-y">
               {goals.map((g) => (
-                <GoalItem key={g.id} goal={g} />
+                <GoalItem key={g.id} goal={g} categories={categories} />
               ))}
             </ul>
           )}

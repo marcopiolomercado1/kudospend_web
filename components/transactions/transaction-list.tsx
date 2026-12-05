@@ -2,9 +2,8 @@ import Link from "next/link"
 import { Pencil, PiggyBank, Receipt } from "lucide-react"
 
 import { EmptyState } from "@/components/empty-state"
-import { DeleteTransactionButton } from "@/components/transactions/delete-transaction-button"
+import { DeleteTransactionForm } from "@/components/transactions/delete-transaction-form"
 import { buttonVariants } from "@/components/ui/button"
-import { deleteTransaction } from "@/lib/actions/transactions"
 import { getCategoryIcon } from "@/lib/category-icons"
 import type { TransactionRow } from "@/lib/data/transactions"
 import { peso, shortDate } from "@/lib/format"
@@ -41,16 +40,23 @@ export function TransactionList({
   return (
     <ul className="divide-y">
       {transactions.map((t) => {
+        const amount = Number(t.amount)
         const isSavings = t.type === "savings"
+        const isWithdrawal = isSavings && amount < 0
         const isIncome = t.type === "income"
+
         const label = isSavings
-          ? t.goals?.name
-            ? `Savings · ${t.goals.name}`
-            : "Savings"
+          ? `${isWithdrawal ? "Withdrawal" : "Savings"}${t.goals?.name ? ` · ${t.goals.name}` : ""}`
           : (t.categories?.name ?? "Uncategorized")
         const Icon = isSavings
           ? PiggyBank
           : getCategoryIcon(t.categories?.name ?? "")
+
+        const deleteMessage = isWithdrawal
+          ? "Delete this withdrawal? The money goes back into the goal."
+          : isSavings
+            ? "Delete this savings entry? The goal's saved amount will go down."
+            : "Delete this transaction?"
 
         return (
           <li
@@ -77,8 +83,8 @@ export function TransactionList({
                 isSavings && "text-primary"
               )}
             >
-              {isIncome ? "+" : "−"}
-              {peso(Number(t.amount))}
+              {isIncome || isWithdrawal ? "+" : "−"}
+              {peso(Math.abs(amount))}
             </span>
 
             {editQuery && (
@@ -92,16 +98,7 @@ export function TransactionList({
             )}
 
             {deletable && (
-              <form action={deleteTransaction}>
-                <input type="hidden" name="id" value={t.id} />
-                <DeleteTransactionButton
-                  message={
-                    isSavings
-                      ? "Delete this savings entry? The goal's saved amount will go down."
-                      : "Delete this transaction?"
-                  }
-                />
-              </form>
+              <DeleteTransactionForm id={t.id} message={deleteMessage} />
             )}
           </li>
         )
