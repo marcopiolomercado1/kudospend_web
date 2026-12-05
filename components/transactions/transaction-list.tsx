@@ -1,6 +1,7 @@
 import Link from "next/link"
-import { Pencil, PiggyBank } from "lucide-react"
+import { Pencil, PiggyBank, Receipt } from "lucide-react"
 
+import { EmptyState } from "@/components/empty-state"
 import { DeleteTransactionButton } from "@/components/transactions/delete-transaction-button"
 import { buttonVariants } from "@/components/ui/button"
 import { deleteTransaction } from "@/lib/actions/transactions"
@@ -14,17 +15,26 @@ export function TransactionList({
   deletable = false,
   editQuery,
   editingId,
+  empty,
 }: {
   transactions: TransactionRow[]
   deletable?: boolean
   editQuery?: string // the current period query, e.g. "?month=2026-12"; enables the edit link
   editingId?: string
+  empty?: {
+    title: string
+    description?: string
+    action?: { href: string; label: string }
+  }
 }) {
   if (transactions.length === 0) {
     return (
-      <p className="p-6 text-center text-sm text-muted-foreground">
-        No transactions yet.
-      </p>
+      <EmptyState
+        icon={Receipt}
+        title={empty?.title ?? "No transactions yet"}
+        description={empty?.description}
+        action={empty?.action}
+      />
     )
   }
 

@@ -1,3 +1,5 @@
+import { PiggyBank } from "lucide-react"
+import { EmptyState } from "@/components/empty-state"
 import { GoalForm } from "@/components/goals/goal-form"
 import { GoalItem, type GoalRow } from "@/components/goals/goal-item"
 import { manilaToday, peso } from "@/lib/format"
@@ -37,9 +39,11 @@ export default async function GoalsPage() {
         <section className="rounded-xl border bg-card">
           <h2 className="border-b p-4 font-heading font-medium">Your goals</h2>
           {goals.length === 0 ? (
-            <p className="p-6 text-center text-sm text-muted-foreground">
-              No goals yet.
-            </p>
+            <EmptyState
+              icon={PiggyBank}
+              title="No goals yet"
+              description="Save toward something that matters, like a trip fund or an emergency cushion. Create your first one with the form."
+            />
           ) : (
             <ul className="divide-y">
               {goals.map((g) => (

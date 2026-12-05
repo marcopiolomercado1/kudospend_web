@@ -1,6 +1,8 @@
 import Link from "next/link"
 import { Flame, Star, type LucideIcon } from "lucide-react"
 
+import { Checklist } from "@/components/dashboard/checklist"
+import { getOnboarding } from "@/lib/data/onboarding"
 import { YearChart } from "@/components/dashboard/year-chart"
 import { BudgetAlerts } from "@/components/budgets/budget-alerts"
 import { OverviewCard } from "@/components/dashboard/overview-card"
@@ -54,15 +56,17 @@ export default async function DashboardPage({
   // settle last month's budget kudos first so the profile read below sees them
   const { data: settled } = await supabase.rpc("settle_last_month")
 
-  const [{ data: profile }, summary, recent, overview] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("points, current_streak, last_log_date")
-      .maybeSingle(),
-    getPeriodSummary(period.start, period.end),
-    getTransactions(5, range),
-    showAlerts ? getBudgetOverview() : Promise.resolve(null),
-  ])
+  const [{ data: profile }, summary, recent, overview, onboarding] =
+    await Promise.all([
+      supabase
+        .from("profiles")
+        .select("points, current_streak, last_log_date")
+        .maybeSingle(),
+      getPeriodSummary(period.start, period.end),
+      getTransactions(5, range),
+      showAlerts ? getBudgetOverview() : Promise.resolve(null),
+      getOnboarding(),
+    ])
 
   // The stored streak only resets on the next log, so hide it once a day has been missed
   const streak =
@@ -78,6 +82,8 @@ export default async function DashboardPage({
         <h1 className="font-heading text-2xl font-semibold">Dashboard</h1>
         <PeriodSelector period={period} basePath="/dashboard" />
       </div>
+
+      <Checklist status={onboarding} />
 
       {overview && (
         <BudgetAlerts rows={overview.rows} daysLeft={overview.daysLeft} />
@@ -119,7 +125,22 @@ export default async function DashboardPage({
             Add / view all
           </Link>
         </div>
-        <TransactionList transactions={recent} />
+        <TransactionList
+          transactions={recent}
+          empty={
+            onboarding.transaction
+              ? { title: `No transactions in ${period.label}` }
+              : {
+                  title: "No transactions yet",
+                  description:
+                    "Log your first expense, income, or savings to start earning kudos.",
+                  action: {
+                    href: "/dashboard/transactions",
+                    label: "Add transaction",
+                  },
+                }
+          }
+        />
       </section>
     </div>
   )

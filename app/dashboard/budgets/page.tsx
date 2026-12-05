@@ -1,3 +1,5 @@
+import { Target } from "lucide-react"
+import { EmptyState } from "@/components/empty-state"
 import { BudgetAlerts } from "@/components/budgets/budget-alerts"
 import { BudgetItem } from "@/components/budgets/budget-item"
 import { ProgressBar } from "@/components/budgets/progress-bar"
@@ -45,6 +47,16 @@ export default async function BudgetsPage() {
             </p>
           </div>
           <ProgressBar pct={totalBudget > 0 ? totalSpent / totalBudget : 0} />
+        </section>
+      )}
+
+      {budgeted.length === 0 && !canCopy && (
+        <section className="rounded-xl border bg-card">
+          <EmptyState
+            icon={Target}
+            title="No budgets yet"
+            description="Type an amount next to a category below and press Save. You'll get an alert when you reach 80%."
+          />
         </section>
       )}
 
