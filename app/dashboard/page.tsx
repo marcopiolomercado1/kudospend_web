@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { Flame, Star, type LucideIcon } from "lucide-react"
 
+import { YearChart } from "@/components/dashboard/year-chart"
 import { BudgetAlerts } from "@/components/budgets/budget-alerts"
 import { OverviewCard } from "@/components/dashboard/overview-card"
 import { KudosToast } from "@/components/kudos/kudos-toast"
@@ -90,6 +91,14 @@ export default async function DashboardPage({
             : "Yearly financial overview"
         }
       />
+
+      {period.kind === "year" && (
+        <YearChart
+          months={summary.by_month}
+          year={period.label}
+          currentMonth={period.isCurrent ? `${today.slice(0, 8)}01` : undefined}
+        />
+      )}
 
       <div className="grid grid-cols-2 gap-4">
         <Stat icon={Star} label="Kudos" value={String(profile?.points ?? 0)} />
