@@ -47,10 +47,12 @@ export function TransactionList({
 
         const label = isSavings
           ? `${isWithdrawal ? "Withdrawal" : "Savings"}${t.goals?.name ? ` · ${t.goals.name}` : ""}`
-          : (t.categories?.name ?? "Uncategorized")
+          : t.category?.parent
+            ? `${t.category.parent} › ${t.category.name}`
+            : (t.category?.name ?? "Uncategorized")
         const Icon = isSavings
           ? PiggyBank
-          : getCategoryIcon(t.categories?.name ?? "")
+          : getCategoryIcon(t.category?.parent ?? t.category?.name ?? "")
 
         const deleteMessage = isWithdrawal
           ? "Delete this withdrawal? The money goes back into the goal."

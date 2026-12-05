@@ -3,7 +3,7 @@
 import { useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
-import { ChevronDown, LogOut, Moon, Sun, UserRound } from "lucide-react"
+import { ChevronDown, LogOut, Moon, Sun, Tags, UserRound } from "lucide-react"
 
 import {
   DropdownMenu,
@@ -62,6 +62,10 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
         <DropdownMenuItem onClick={() => router.push("/dashboard/profile")}>
           <UserRound className="size-4" />
           Edit profile
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => router.push("/dashboard/categories")}>
+          <Tags className="size-4" />
+          Categories
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme(dark ? "light" : "dark")}>
           {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}

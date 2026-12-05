@@ -3,14 +3,22 @@ import { resolvePeriod } from "@/lib/period"
 import { createClient } from "@/lib/supabase/server"
 
 const PAGE = 1000
-const HEADER = ["Date", "Type", "Category", "Goal", "Note", "Amount"]
+const HEADER = [
+  "Date",
+  "Type",
+  "Category",
+  "Subcategory",
+  "Goal",
+  "Note",
+  "Amount",
+]
 
 type Row = {
   type: string
   amount: number
   date: string
   note: string | null
-  categories: { name: string } | null
+  category_id: string | null
   goals: { name: string } | null
 }
 
@@ -34,12 +42,24 @@ export async function GET(request: Request) {
     manilaToday()
   )
 
+  const { data: cats } = await supabase
+    .from("categories")
+    .select("id, name, parent_id")
+  const byId = new Map((cats ?? []).map((c) => [c.id, c]))
+
+  const categoryCols = (id: string | null): [string, string] => {
+    const c = id ? byId.get(id) : undefined
+    if (!c) return ["Uncategorized", ""]
+    const parent = c.parent_id ? byId.get(c.parent_id) : undefined
+    return parent ? [parent.name, c.name] : [c.name, ""]
+  }
+
   // fetch in pages, since the API caps how many rows one request returns
   const rows: Row[] = []
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await supabase
       .from("transactions")
-      .select("type, amount, date, note, categories(name), goals(name)")
+      .select("type, amount, date, note, category_id, goals(name)")
       .gte("date", period.start)
       .lt("date", period.end)
       .order("date", { ascending: true })
@@ -59,14 +79,16 @@ export async function GET(request: Request) {
 
   const lines = [HEADER.join(",")]
   for (const t of rows) {
-    const category =
-      t.type === "savings" ? "" : (t.categories?.name ?? "Uncategorized")
     const withdrawal = t.type === "savings" && Number(t.amount) < 0
+    const [category, subcategory]: [string, string] =
+      t.type === "savings" ? ["", ""] : categoryCols(t.category_id)
+
     lines.push(
       [
         t.date,
         withdrawal ? "withdrawal" : t.type,
         text(category),
+        text(subcategory),
         text(t.goals?.name ?? ""),
         text(t.note ?? ""),
         Math.abs(Number(t.amount)).toFixed(2),

@@ -13,13 +13,19 @@ import {
   updateTransaction,
   type TxState,
 } from "@/lib/actions/transactions"
+import { CategoryOptions } from "@/components/category-options"
 
 const fieldClass =
   "h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
 
 type TxType = "expense" | "income" | "savings"
 type Direction = "deposit" | "withdraw"
-type Category = { id: string; name: string; type: "expense" | "income" }
+type Category = {
+  id: string
+  name: string
+  type: "expense" | "income"
+  parent_id: string | null
+}
 type Goal = { id: string; name: string; saved: number; target: number }
 
 export type EditingTransaction = {
@@ -219,11 +225,7 @@ export function TransactionForm({
             defaultValue={categoryDefault}
           >
             <option value="">Uncategorized</option>
-            {options.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
+            <CategoryOptions categories={options} />
           </select>
         </div>
       )}

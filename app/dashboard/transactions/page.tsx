@@ -30,7 +30,10 @@ export default async function TransactionsPage({
   const editId = Array.isArray(sp.edit) ? sp.edit[0] : sp.edit
 
   const [catRes, goalRes, transactions, editRes] = await Promise.all([
-    supabase.from("categories").select("id, name, type").order("name"),
+    supabase
+      .from("categories")
+      .select("id, name, type, parent_id")
+      .order("name"),
     supabase
       .from("goals")
       .select("id, name, saved_amount, target_amount")

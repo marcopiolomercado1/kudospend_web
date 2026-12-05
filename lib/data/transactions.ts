@@ -6,9 +6,11 @@ export type TransactionRow = {
   amount: number
   note: string | null
   date: string
-  categories: { name: string } | null
+  category: { name: string; parent: string | null } | null
   goals: { name: string } | null
 }
+
+type RawRow = Omit<TransactionRow, "category"> & { category_id: string | null }
 
 // range.start is inclusive, range.end is exclusive
 export async function getTransactions(
@@ -19,14 +21,26 @@ export async function getTransactions(
 
   let query = supabase
     .from("transactions")
-    .select("id, type, amount, note, date, categories(name), goals(name)")
+    .select("id, type, amount, note, date, category_id, goals(name)")
   if (range) query = query.gte("date", range.start).lt("date", range.end)
 
-  const { data, error } = await query
-    .order("date", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(limit)
+  const [{ data, error }, { data: cats }] = await Promise.all([
+    query
+      .order("date", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(limit),
+    supabase.from("categories").select("id, name, parent_id"),
+  ])
   if (error) console.error("transactions:", error.message, error.code)
 
-  return (data ?? []) as unknown as TransactionRow[]
+  const byId = new Map((cats ?? []).map((c) => [c.id, c]))
+
+  return ((data ?? []) as unknown as RawRow[]).map(({ category_id, ...t }) => {
+    const c = category_id ? byId.get(category_id) : undefined
+    const parent = c?.parent_id ? byId.get(c.parent_id) : undefined
+    return {
+      ...t,
+      category: c ? { name: c.name, parent: parent?.name ?? null } : null,
+    }
+  }) as TransactionRow[]
 }

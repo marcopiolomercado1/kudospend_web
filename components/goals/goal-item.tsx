@@ -6,6 +6,7 @@ import { DeleteGoalButton } from "@/components/goals/delete-goal-button"
 import { WithdrawForm } from "@/components/goals/withdraw-form"
 import { deleteGoal } from "@/lib/actions/goals"
 import { daysUntil, peso } from "@/lib/format"
+import type { CategoryOption } from "@/components/category-options"
 
 export type GoalRow = {
   id: string
@@ -23,7 +24,7 @@ export function GoalItem({
   categories,
 }: {
   goal: GoalRow
-  categories: { id: string; name: string }[]
+  categories: CategoryOption[]
 }) {
   const target = Number(goal.target_amount)
   const saved = Number(goal.saved_amount)

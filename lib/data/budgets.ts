@@ -21,7 +21,7 @@ export async function getBudgetOverview() {
   ] = await Promise.all([
     supabase
       .from("categories")
-      .select("id, name")
+      .select("id, name, parent_id")
       .eq("type", "expense")
       .order("name"),
     supabase
@@ -40,6 +40,8 @@ export async function getBudgetOverview() {
       .eq("month", m.prevStart),
   ])
 
+  // budgets live on parent categories; spending in a subcategory counts toward its parent
+  const rootOf = new Map((cats ?? []).map((c) => [c.id, c.parent_id ?? c.id]))
   const budgetBy = new Map(
     (budgets ?? []).map((b) => [b.category_id, Number(b.amount)])
   )
@@ -48,15 +50,17 @@ export async function getBudgetOverview() {
 
   for (const t of tx ?? []) {
     if (!t.category_id) continue
+    const root = rootOf.get(t.category_id) ?? t.category_id
     const amt = Number(t.amount)
     if (t.date >= m.monthStart) {
-      spent.set(t.category_id, (spent.get(t.category_id) ?? 0) + amt)
+      spent.set(root, (spent.get(root) ?? 0) + amt)
     } else if (t.date <= m.prevCutoff) {
-      last.set(t.category_id, (last.get(t.category_id) ?? 0) + amt)
+      last.set(root, (last.get(root) ?? 0) + amt)
     }
   }
 
   const rows: BudgetRow[] = (cats ?? [])
+    .filter((c) => !c.parent_id)
     .map((c) => ({
       categoryId: c.id,
       name: c.name,

@@ -7,7 +7,13 @@ export type PeriodSummary = {
   withdrawals: number
   savings: number // net: deposits − withdrawals
   available: number
-  by_category: { category_id: string | null; name: string; total: number }[]
+  by_category: {
+    category_id: string | null
+    name: string
+    total: number // includes children
+    direct: number // logged straight to the parent
+    children: { category_id: string; name: string; total: number }[]
+  }[]
   by_month: {
     month: string
     income: number

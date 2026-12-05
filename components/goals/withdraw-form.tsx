@@ -8,6 +8,10 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { withdrawFromGoal, type WithdrawState } from "@/lib/actions/goals"
 import { peso } from "@/lib/format"
+import {
+  CategoryOptions,
+  type CategoryOption,
+} from "@/components/category-options"
 
 const fieldClass =
   "h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
@@ -19,7 +23,7 @@ export function WithdrawForm({
 }: {
   goalId: string
   saved: number
-  categories: { id: string; name: string }[]
+  categories: CategoryOption[]
 }) {
   const [state, formAction, pending] = useActionState<WithdrawState, FormData>(
     withdrawFromGoal,
@@ -97,11 +101,7 @@ export function WithdrawForm({
             defaultValue=""
           >
             <option value="">Uncategorized</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
+            <CategoryOptions categories={categories} />
           </select>
         </div>
 

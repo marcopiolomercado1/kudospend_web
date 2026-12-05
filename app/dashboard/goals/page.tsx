@@ -16,7 +16,7 @@ export default async function GoalsPage() {
       .order("created_at", { ascending: false }),
     supabase
       .from("categories")
-      .select("id, name")
+      .select("id, name, parent_id")
       .eq("type", "expense")
       .order("name"),
   ])
