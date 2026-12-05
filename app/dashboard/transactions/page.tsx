@@ -16,7 +16,7 @@ export default async function TransactionsPage() {
       getTransactions(50),
     ])
 
-  console.log("Categories response:", categories)
+  // console.log("Categories response:", categories)
 
   // only goals that aren't finished can take new savings
   const openGoals = (goals ?? [])

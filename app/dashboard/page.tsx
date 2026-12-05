@@ -1,19 +1,15 @@
 import Link from "next/link"
-import {
-  Flame,
-  Star,
-  TrendingDown,
-  TrendingUp,
-  type LucideIcon,
-} from "lucide-react"
+import { Flame, Star, type LucideIcon } from "lucide-react"
 
-import { TransactionList } from "@/components/transactions/transaction-list"
 import { BudgetAlerts } from "@/components/budgets/budget-alerts"
-import { getBudgetOverview } from "@/lib/data/budgets"
+import { OverviewCard } from "@/components/dashboard/overview-card"
 import { KudosToast } from "@/components/kudos/kudos-toast"
+import { TransactionList } from "@/components/transactions/transaction-list"
 import { buttonVariants } from "@/components/ui/button"
+import { getBudgetOverview } from "@/lib/data/budgets"
+import { getPeriodSummary } from "@/lib/data/summary"
 import { getTransactions } from "@/lib/data/transactions"
-import { manilaToday, peso } from "@/lib/format"
+import { manilaToday, monthInfo } from "@/lib/format"
 import { createClient } from "@/lib/supabase/server"
 
 function Stat({
@@ -39,30 +35,23 @@ function Stat({
 export default async function DashboardPage() {
   const supabase = await createClient()
   const today = manilaToday()
-  const monthStart = `${today.slice(0, 8)}01`
+  const m = monthInfo(today)
   const yesterday = new Date(new Date(`${today}T00:00:00Z`).getTime() - 864e5)
     .toISOString()
     .slice(0, 10)
+
+  // settle last month's budget kudos first so the profile read below sees them
   const { data: settled } = await supabase.rpc("settle_last_month")
 
-  const [{ data: profile }, { data: monthTx }, recent, overview] =
-    await Promise.all([
-      supabase
-        .from("profiles")
-        .select("points, current_streak, last_log_date")
-        .maybeSingle(),
-      supabase
-        .from("transactions")
-        .select("type, amount")
-        .gte("date", monthStart),
-      getTransactions(5),
-      getBudgetOverview(),
-    ])
-
-  const sum = (type: string) =>
-    (monthTx ?? [])
-      .filter((t) => t.type === type)
-      .reduce((s, t) => s + Number(t.amount), 0)
+  const [{ data: profile }, summary, recent, overview] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("points, current_streak, last_log_date")
+      .maybeSingle(),
+    getPeriodSummary(m.monthStart, m.nextStart),
+    getTransactions(5),
+    getBudgetOverview(),
+  ])
 
   // The stored streak only resets on the next log, so hide it once a day has been missed
   const streak =
@@ -73,16 +62,21 @@ export default async function DashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <KudosToast settled={settled} />
+
       <div>
         <h1 className="font-heading text-2xl font-semibold">Dashboard</h1>
-        <p className="text-sm text-muted-foreground">This month so far</p>
+        <p className="text-sm text-muted-foreground">{m.label}</p>
       </div>
 
       <BudgetAlerts rows={overview.rows} daysLeft={overview.daysLeft} />
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat icon={TrendingDown} label="Spent" value={peso(sum("expense"))} />
-        <Stat icon={TrendingUp} label="Income" value={peso(sum("income"))} />
+      <OverviewCard
+        summary={summary}
+        title="Monthly financial overview"
+        subtitle={m.label}
+      />
+
+      <div className="grid grid-cols-2 gap-4">
         <Stat icon={Star} label="Kudos" value={String(profile?.points ?? 0)} />
         <Stat
           icon={Flame}
