@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronLeft, ChevronRight, Download } from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
 import type { Period } from "@/lib/period"
@@ -57,26 +57,37 @@ export function PeriodSelector({
         </Link>
       )}
 
-      <div
-        role="group"
-        aria-label="Period type"
-        className="flex rounded-md border p-0.5 sm:ml-auto"
-      >
-        {(["month", "year"] as const).map((k) => (
-          <Link
-            key={k}
-            href={href(period.toggle[k])}
-            aria-current={period.kind === k ? "true" : undefined}
-            className={cn(
-              "rounded px-3 py-1 text-sm capitalize transition-colors",
-              period.kind === k
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {k}
-          </Link>
-        ))}
+      <div className="flex items-center gap-2 sm:ml-auto">
+        <a
+          href={`/dashboard/export${period.query}`}
+          download
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          <Download className="size-4" />
+          Export CSV
+        </a>
+
+        <div
+          role="group"
+          aria-label="Period type"
+          className="flex rounded-md border p-0.5"
+        >
+          {(["month", "year"] as const).map((k) => (
+            <Link
+              key={k}
+              href={href(period.toggle[k])}
+              aria-current={period.kind === k ? "true" : undefined}
+              className={cn(
+                "rounded px-3 py-1 text-sm capitalize transition-colors",
+                period.kind === k
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {k}
+            </Link>
+          ))}
+        </div>
       </div>
     </div>
   )
