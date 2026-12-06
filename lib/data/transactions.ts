@@ -15,7 +15,8 @@ type RawRow = Omit<TransactionRow, "category"> & { category_id: string | null }
 // range.start is inclusive, range.end is exclusive
 export async function getTransactions(
   limit: number,
-  range?: { start: string; end: string }
+  range?: { start: string; end: string },
+  opts?: { type?: TransactionRow["type"]; sort?: "date" | "amount" }
 ) {
   const supabase = await createClient()
 
@@ -23,12 +24,19 @@ export async function getTransactions(
     .from("transactions")
     .select("id, type, amount, note, date, category_id, goals(name)")
   if (range) query = query.gte("date", range.start).lt("date", range.end)
+  if (opts?.type) query = query.eq("type", opts.type)
+
+  const ordered =
+    opts?.sort === "amount"
+      ? query
+          .order("amount", { ascending: false })
+          .order("date", { ascending: false })
+      : query
+          .order("date", { ascending: false })
+          .order("created_at", { ascending: false })
 
   const [{ data, error }, { data: cats }] = await Promise.all([
-    query
-      .order("date", { ascending: false })
-      .order("created_at", { ascending: false })
-      .limit(limit),
+    ordered.limit(limit),
     supabase.from("categories").select("id, name, parent_id"),
   ])
   if (error) console.error("transactions:", error.message, error.code)

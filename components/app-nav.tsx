@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import {
   ArrowLeftRight,
   CalendarClock,
+  FileText,
   LayoutDashboard,
   PiggyBank,
   Target,
@@ -23,6 +24,7 @@ const links = [
   { href: "/dashboard/budgets", label: "Budgets", icon: Target },
   { href: "/dashboard/bills", label: "Bills", icon: CalendarClock },
   { href: "/dashboard/goals", label: "Goals", icon: PiggyBank },
+  { href: "/dashboard/reports", label: "Reports", icon: FileText },
   { href: "/dashboard/badges", label: "Badges", icon: Trophy },
 ]
 
@@ -30,13 +32,13 @@ export function AppNav() {
   const pathname = usePathname()
 
   return (
-    <nav className="flex items-center gap-1">
+    <nav className="flex min-w-0 items-center gap-1 overflow-x-auto">
       {links.map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}
           className={cn(
-            "flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors",
+            "flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors",
             pathname === href
               ? "bg-muted font-medium text-foreground"
               : "text-muted-foreground hover:text-foreground"

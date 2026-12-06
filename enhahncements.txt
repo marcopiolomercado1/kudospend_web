@@ -125,3 +125,7 @@ Suggested approach
 
 not zoomable (fix layout) 
 fix header
+
+
+
+to prio "feedback" and "currency change"

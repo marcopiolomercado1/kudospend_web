@@ -26,7 +26,7 @@ export default async function DashboardLayout({
 
   return (
     <div className="min-h-svh">
-      <header className="border-b">
+      <header className="border-b print:hidden">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 p-4">
           <Link
             href="/dashboard"

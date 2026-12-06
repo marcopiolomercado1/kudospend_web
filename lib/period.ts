@@ -1,3 +1,42 @@
+import { addDays } from "@/lib/bills"
+
+export function comparePeriod(period: Period, today: string) {
+  const [y, m] = period.start.split("-").map(Number)
+  const day = (yy: number, mm: number, dd: number) =>
+    `${yy}-${pad(mm)}-${pad(dd)}`
+
+  if (period.kind === "month") {
+    const py = m === 1 ? y - 1 : y
+    const pm = m === 1 ? 12 : m - 1
+    const start = iso(py, pm)
+    const label = new Date(Date.UTC(py, pm - 1, 1)).toLocaleDateString(
+      "en-PH",
+      {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }
+    )
+
+    if (!period.isCurrent)
+      return { start, end: period.start, label, partial: false }
+
+    const daysInPrev = new Date(Date.UTC(py, pm, 0)).getUTCDate()
+    const d = Math.min(Number(today.slice(8, 10)), daysInPrev)
+    return { start, end: addDays(day(py, pm, d), 1), label, partial: true }
+  }
+
+  const start = iso(y - 1, 1)
+  const label = String(y - 1)
+  if (!period.isCurrent)
+    return { start, end: period.start, label, partial: false }
+
+  const mm = Number(today.slice(5, 7))
+  let dd = Number(today.slice(8, 10))
+  if (mm === 2 && dd === 29) dd = 28
+  return { start, end: addDays(day(y - 1, mm, dd), 1), label, partial: true }
+}
+
 export type Period = {
   kind: "month" | "year"
   start: string // inclusive, YYYY-MM-DD

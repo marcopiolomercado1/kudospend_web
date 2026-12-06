@@ -16,7 +16,7 @@ export function PeriodSelector({
   const arrow = buttonVariants({ variant: "outline", size: "icon" })
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 print:hidden">
       <div className="flex items-center gap-1">
         <Link
           href={href(period.prevQuery)}

@@ -9,9 +9,9 @@ export type BudgetRow = {
   lastSpent: number // spending up to the same day last month
 }
 
-export async function getBudgetOverview() {
+export async function getBudgetOverview(date?: string) {
   const supabase = await createClient()
-  const m = monthInfo(manilaToday())
+  const m = monthInfo(date ?? manilaToday())
 
   const [
     { data: cats },
