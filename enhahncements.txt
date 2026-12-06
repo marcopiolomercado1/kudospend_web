@@ -103,14 +103,25 @@ I'd start with the print version. Everything is text and tables, so it stays rea
 
 Effort: small to medium for the page, small for print PDF.
 
-Suggested order
-Categories, because reports roll up by parent and bills reference categories
-Recurring bills
-Reports page, then the PDF. This goes last because a PDF freezes a layout around your data model, so it's best built once categories and bills have settled.
-
-
 Account menu with the name field (small)
 Goal withdrawals (small to medium)
 Custom subcategories (medium)
 Recurring bills (medium)
 Reports, then the PDF (medium)
+
+parent categories (CRUD)
+
+feedback
+
+Then I recommend a hidden admin page protected by a passkey, without creating an admin account.
+
+For your solo-developed KudoSpend project, that's simpler.
+Suggested approach
+- Public /feedback page: anyone can submit feedback.
+- Hidden /admin/feedback page: not linked anywhere in the app.
+- Access: enter a passkey to unlock the page.
+- Admin view: read feedback, change status, add notes, and filter submissions.
+- Supabase: store feedback in a single table.
+
+not zoomable (fix layout) 
+fix header

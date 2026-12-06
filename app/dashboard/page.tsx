@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { Flame, Star, type LucideIcon } from "lucide-react"
 
+import { UpcomingBills } from "@/components/dashboard/upcoming-bills"
 import { Checklist } from "@/components/dashboard/checklist"
 import { getOnboarding } from "@/lib/data/onboarding"
 import { YearChart } from "@/components/dashboard/year-chart"
@@ -88,6 +89,7 @@ export default async function DashboardPage({
       {overview && (
         <BudgetAlerts rows={overview.rows} daysLeft={overview.daysLeft} />
       )}
+      {showAlerts && <UpcomingBills />}
 
       <OverviewCard
         summary={summary}

@@ -4,6 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
   ArrowLeftRight,
+  CalendarClock,
   LayoutDashboard,
   PiggyBank,
   Target,
@@ -20,8 +21,9 @@ const links = [
     icon: ArrowLeftRight,
   },
   { href: "/dashboard/budgets", label: "Budgets", icon: Target },
-  { href: "/dashboard/badges", label: "Badges", icon: Trophy },
+  { href: "/dashboard/bills", label: "Bills", icon: CalendarClock },
   { href: "/dashboard/goals", label: "Goals", icon: PiggyBank },
+  { href: "/dashboard/badges", label: "Badges", icon: Trophy },
 ]
 
 export function AppNav() {
