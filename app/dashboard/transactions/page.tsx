@@ -75,8 +75,8 @@ export default async function TransactionsPage({
         <PeriodSelector period={period} basePath="/dashboard/transactions" />
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[360px_1fr]">
-        <section className="rounded-xl border bg-card p-5">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+        <section className="min-w-0 rounded-xl border bg-card p-5">
           <h2 className="mb-4 font-heading font-medium">
             {editing ? "Edit transaction" : "Add transaction"}
           </h2>
@@ -95,7 +95,7 @@ export default async function TransactionsPage({
           />
         </section>
 
-        <section className="rounded-xl border bg-card">
+        <section className="min-w-0 rounded-xl border bg-card">
           <h2 className="border-b p-4 font-heading font-medium">
             {period.label}
           </h2>

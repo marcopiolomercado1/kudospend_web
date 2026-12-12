@@ -64,7 +64,7 @@ export function TransactionList({
           <li
             key={t.id}
             className={cn(
-              "flex items-center gap-3 p-4",
+              "flex items-center gap-2 p-3 sm:gap-3 sm:p-4",
               t.id === editingId && "bg-muted/50"
             )}
           >
@@ -80,7 +80,7 @@ export function TransactionList({
             </div>
             <span
               className={cn(
-                "text-sm font-medium tabular-nums",
+                "shrink-0 text-sm font-medium tabular-nums",
                 isIncome && "text-emerald-500",
                 isSavings && "text-primary"
               )}
