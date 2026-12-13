@@ -9,8 +9,6 @@ import { daysUntil } from "@/lib/format"
 import type { CategoryOption } from "@/components/category-options"
 import { getMoney } from "@/lib/data/currency"
 
-const { money } = await getMoney()
-
 export type GoalRow = {
   id: string
   name: string
@@ -22,13 +20,14 @@ export type GoalRow = {
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
 
-export function GoalItem({
+export async function GoalItem({
   goal,
   categories,
 }: {
   goal: GoalRow
   categories: CategoryOption[]
 }) {
+  const { money } = await getMoney()
   const target = Number(goal.target_amount)
   const saved = Number(goal.saved_amount)
   const pct = target > 0 ? saved / target : 0
