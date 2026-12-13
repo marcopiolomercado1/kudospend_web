@@ -5,8 +5,11 @@ import { AddToGoalForm } from "@/components/goals/add-to-goal-form"
 import { DeleteGoalButton } from "@/components/goals/delete-goal-button"
 import { WithdrawForm } from "@/components/goals/withdraw-form"
 import { deleteGoal } from "@/lib/actions/goals"
-import { daysUntil, peso } from "@/lib/format"
+import { daysUntil } from "@/lib/format"
 import type { CategoryOption } from "@/components/category-options"
+import { getMoney } from "@/lib/data/currency"
+
+const { money } = await getMoney()
 
 export type GoalRow = {
   id: string
@@ -40,7 +43,7 @@ export function GoalItem({
     else if (days === 0) hint = "Due today"
     else {
       const weeks = Math.max(1, Math.ceil(days / 7))
-      hint = `${plural(days, "day")} left · about ${peso(remaining / weeks)} per week to stay on track`
+      hint = `${plural(days, "day")} left · about ${money(remaining / weeks)} per week to stay on track`
     }
   }
 
@@ -53,7 +56,7 @@ export function GoalItem({
         <div className="min-w-0 flex-1">
           <p className="truncate font-heading font-medium">{goal.name}</p>
           <p className="text-xs text-muted-foreground tabular-nums">
-            {peso(saved)} of {peso(target)}
+            {money(saved)} of {money(target)}
           </p>
         </div>
         {reached && (

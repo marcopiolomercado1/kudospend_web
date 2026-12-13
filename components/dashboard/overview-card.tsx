@@ -1,5 +1,5 @@
 import type { PeriodSummary } from "@/lib/data/summary"
-import { pesoClean } from "@/lib/format"
+import { getMoney } from "@/lib/data/currency"
 import { cn } from "@/lib/utils"
 
 function Figure({
@@ -43,7 +43,7 @@ function LegendItem({
   )
 }
 
-export function OverviewCard({
+export async function OverviewCard({
   summary,
   title,
   subtitle,
@@ -55,6 +55,7 @@ export function OverviewCard({
   title: string
   subtitle?: string
 }) {
+  const { clean } = await getMoney()
   const { income, expenses, deposits, withdrawals, available } = summary
   const overspent = available < 0
 
@@ -81,29 +82,28 @@ export function OverviewCard({
         <div className="grid grid-cols-2 gap-x-4 gap-y-5">
           <Figure
             label="Total income"
-            value={pesoClean(income)}
+            value={clean(income)}
             className="text-emerald-500"
           />
           <Figure
             label="Expenses"
-            value={pesoClean(expenses)}
+            value={clean(expenses)}
             className="text-destructive"
           />
           <Figure
             label="Savings allocated"
-            value={pesoClean(deposits)}
+            value={clean(deposits)}
             className="text-primary"
           />
           <Figure
             label={overspent ? "Overspent by" : "Available balance"}
-            value={pesoClean(Math.abs(available))}
+            value={clean(Math.abs(available))}
             className={overspent ? "text-destructive" : "text-emerald-500"}
           />
         </div>
         {withdrawals > 0 && (
           <p className="text-xs text-muted-foreground">
-            Available includes {pesoClean(withdrawals)} withdrawn from your
-            goals.
+            Available includes {clean(withdrawals)} withdrawn from your goals.
           </p>
         )}
       </div>

@@ -6,7 +6,7 @@ import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { deleteBill, setBillActive, settleBill } from "@/lib/actions/bills"
-import { peso } from "@/lib/format"
+import { useMoney } from "@/components/currency-provider"
 
 export function BillActions({
   id,
@@ -22,6 +22,7 @@ export function BillActions({
   compact?: boolean // dashboard widget: only Mark paid and Skip
 }) {
   const [pending, startTransition] = useTransition()
+  const { money } = useMoney()
 
   function settle(pay: boolean) {
     startTransition(async () => {
@@ -34,7 +35,7 @@ export function BillActions({
         toast(`Skipped ${name}`)
         return
       }
-      toast.success(`${name} paid: ${peso(res.amount ?? 0)}`)
+      toast.success(`${name} paid: ${money(res.amount ?? 0)}`)
       if ((res.points ?? 0) > 0) {
         toast.success(`+${res.points} kudos`, {
           icon: <Star className="size-4 fill-primary text-primary" />,

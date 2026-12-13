@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 
 import { createClient } from "@/lib/supabase/server"
+import { isCurrency } from "@/lib/currency"
 
 export type ProfileState = { error?: string; success?: boolean } | undefined
 
@@ -28,4 +29,25 @@ export async function updateProfile(
 
   revalidatePath("/dashboard", "layout")
   return { success: true }
+}
+
+export async function updateCurrency(
+  code: string
+): Promise<{ error?: string } | undefined> {
+  if (!isCurrency(code)) return { error: "Pick a currency from the list." }
+
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return { error: "You're signed out. Log in again." }
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ currency: code })
+    .eq("id", user.id)
+  if (error) return { error: error.message }
+
+  revalidatePath("/dashboard", "layout")
+  return undefined
 }

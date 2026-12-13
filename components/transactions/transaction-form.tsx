@@ -14,6 +14,7 @@ import {
   type TxState,
 } from "@/lib/actions/transactions"
 import { CategoryOptions } from "@/components/category-options"
+import { useMoney } from "@/components/currency-provider"
 
 const fieldClass =
   "h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
@@ -58,6 +59,7 @@ export function TransactionForm({
   editing?: EditingTransaction
   listHref?: string // where Cancel and a finished edit return to
 }) {
+  const { symbol } = useMoney()
   const [state, formAction, pending] = useActionState<TxState, FormData>(
     editing ? updateTransaction : addTransaction,
     undefined
@@ -163,7 +165,7 @@ export function TransactionForm({
       )}
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="amount">Amount (₱)</Label>
+        <Label htmlFor="amount">Amount ({symbol})</Label>
         <Input
           id="amount"
           name="amount"

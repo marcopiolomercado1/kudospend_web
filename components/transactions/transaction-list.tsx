@@ -6,10 +6,11 @@ import { DeleteTransactionForm } from "@/components/transactions/delete-transact
 import { buttonVariants } from "@/components/ui/button"
 import { getCategoryIcon } from "@/lib/category-icons"
 import type { TransactionRow } from "@/lib/data/transactions"
-import { peso, shortDate } from "@/lib/format"
+import { shortDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { getMoney } from "@/lib/data/currency"
 
-export function TransactionList({
+export async function TransactionList({
   transactions,
   deletable = false,
   editQuery,
@@ -26,6 +27,8 @@ export function TransactionList({
     action?: { href: string; label: string }
   }
 }) {
+  const { money } = await getMoney()
+
   if (transactions.length === 0) {
     return (
       <EmptyState
@@ -86,7 +89,7 @@ export function TransactionList({
               )}
             >
               {isIncome || isWithdrawal ? "+" : "−"}
-              {peso(Math.abs(amount))}
+              {money(Math.abs(amount))}
             </span>
 
             {editQuery && (

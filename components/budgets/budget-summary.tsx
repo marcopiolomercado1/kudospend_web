@@ -1,9 +1,10 @@
 import { ProgressBar } from "@/components/budgets/progress-bar"
 import { budgetPct } from "@/lib/budget-status"
 import type { BudgetRow } from "@/lib/data/budgets"
-import { peso } from "@/lib/format"
+import { getMoney } from "@/lib/data/currency"
 
-export function BudgetSummary({ rows }: { rows: BudgetRow[] }) {
+export async function BudgetSummary({ rows }: { rows: BudgetRow[] }) {
+  const { money } = await getMoney()
   const budgeted = rows.filter((r) => r.budget)
 
   return (
@@ -15,10 +16,10 @@ export function BudgetSummary({ rows }: { rows: BudgetRow[] }) {
             <div className="flex items-baseline justify-between gap-2">
               <p className="text-sm font-medium">{r.name}</p>
               <p className="text-xs text-muted-foreground tabular-nums">
-                {peso(r.spent)} of {peso(budget)} ·{" "}
+                {money(r.spent)} of {money(budget)} ·{" "}
                 {r.spent <= budget
-                  ? `${peso(budget - r.spent)} left`
-                  : `${peso(r.spent - budget)} over`}
+                  ? `${money(budget - r.spent)} left`
+                  : `${money(r.spent - budget)} over`}
               </p>
             </div>
             <ProgressBar pct={budgetPct(r)} />

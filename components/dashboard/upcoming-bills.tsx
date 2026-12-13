@@ -3,8 +3,9 @@ import Link from "next/link"
 import { BillActions } from "@/components/bills/bill-actions"
 import { addDays, dueStatus } from "@/lib/bills"
 import { getBills } from "@/lib/data/bills"
-import { manilaToday, peso } from "@/lib/format"
+import { manilaToday } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { getMoney } from "@/lib/data/currency"
 
 const TONE = {
   overdue: "text-destructive",
@@ -13,6 +14,7 @@ const TONE = {
 } as const
 
 export async function UpcomingBills() {
+  const { money } = await getMoney()
   const bills = await getBills()
   const horizon = addDays(manilaToday(), 7)
   const due = bills.filter((b) => b.active && b.next_due <= horizon)
@@ -43,7 +45,7 @@ export async function UpcomingBills() {
                 <p className="truncate text-sm font-medium">
                   {b.name}{" "}
                   <span className="font-normal text-muted-foreground">
-                    · {peso(b.amount)}
+                    · {money(b.amount)}
                   </span>
                 </p>
                 <p className={cn("text-xs", TONE[status.tone])}>

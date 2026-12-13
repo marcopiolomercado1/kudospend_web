@@ -12,7 +12,8 @@ import { addDays } from "@/lib/bills"
 import { getBudgetOverview } from "@/lib/data/budgets"
 import { getPeriodSummary } from "@/lib/data/summary"
 import { getTransactions } from "@/lib/data/transactions"
-import { manilaToday, peso, shortDate } from "@/lib/format"
+import { manilaToday, shortDate } from "@/lib/format"
+import { getMoney } from "@/lib/data/currency"
 import { comparePeriod, resolvePeriod } from "@/lib/period"
 import { cn } from "@/lib/utils"
 
@@ -48,6 +49,7 @@ export default async function ReportsPage({
 }: {
   searchParams: Promise<{ month?: string | string[]; year?: string | string[] }>
 }) {
+  const { money, code } = await getMoney()
   const today = manilaToday()
   const period = resolvePeriod(await searchParams, today)
   const compare = comparePeriod(period, today)
@@ -102,6 +104,7 @@ export default async function ReportsPage({
         <p className="text-xs text-muted-foreground">
           Generated {shortDate(today)}, {today.slice(0, 4)}
         </p>
+        <p className="text-xs text-muted-foreground">Amounts in {code}</p>
       </div>
 
       <div className="flex flex-col gap-4 print:hidden">
@@ -138,7 +141,7 @@ export default async function ReportsPage({
               sub={
                 savingsRate === null
                   ? "Add income to see this"
-                  : `${peso(summary.savings)} net saved`
+                  : `${money(summary.savings)} net saved`
               }
               className="text-primary"
             />
@@ -152,7 +155,7 @@ export default async function ReportsPage({
               sub={
                 expenseChange === null
                   ? "Nothing to compare yet"
-                  : `${peso(summary.expenses)} vs ${peso(prev.expenses)}`
+                  : `${money(summary.expenses)} vs ${money(prev.expenses)}`
               }
               className={
                 expenseChange === null || expenseChange === 0
@@ -167,7 +170,7 @@ export default async function ReportsPage({
               value={topCategory ? topCategory.name : "—"}
               sub={
                 topCategory && topShare !== null
-                  ? `${peso(topCategory.total)} · ${topShare}% of expenses`
+                  ? `${money(topCategory.total)} · ${topShare}% of expenses`
                   : "No expenses yet"
               }
             />

@@ -1,5 +1,5 @@
 import type { PeriodSummary } from "@/lib/data/summary"
-import { pesoClean } from "@/lib/format"
+import { getMoney } from "@/lib/data/currency"
 import { cn } from "@/lib/utils"
 
 const MONTHS = [
@@ -25,6 +25,8 @@ function Dot({ className, label }: { className: string; label: string }) {
     </span>
   )
 }
+
+const { clean } = await getMoney()
 
 export function YearChart({
   months,
@@ -57,14 +59,14 @@ export function YearChart({
           <div aria-hidden className="flex flex-col gap-2">
             <div className="relative mt-5 border-t border-dashed">
               <span className="absolute -top-5 left-0 text-[10px] text-muted-foreground tabular-nums">
-                {pesoClean(max)}
+                {clean(max)}
               </span>
 
               <div className="flex h-40 items-end gap-1 border-b sm:gap-2">
                 {months.map((m) => (
                   <div
                     key={m.month}
-                    title={`${MONTHS[monthIndex(m.month)]} ${year} · Income ${pesoClean(m.income)} · Expenses ${pesoClean(m.expenses)} · Savings ${pesoClean(m.savings)}`}
+                    title={`${MONTHS[monthIndex(m.month)]} ${year} · Income ${clean(m.income)} · Expenses ${clean(m.expenses)} · Savings ${clean(m.savings)}`}
                     className="flex h-full flex-1 items-end justify-center gap-0.5"
                   >
                     <div
@@ -124,9 +126,9 @@ export function YearChart({
               {months.map((m) => (
                 <tr key={m.month}>
                   <td>{MONTHS[monthIndex(m.month)]}</td>
-                  <td>{pesoClean(m.income)}</td>
-                  <td>{pesoClean(m.expenses)}</td>
-                  <td>{pesoClean(m.savings)}</td>
+                  <td>{clean(m.income)}</td>
+                  <td>{clean(m.expenses)}</td>
+                  <td>{clean(m.savings)}</td>
                 </tr>
               ))}
             </tbody>

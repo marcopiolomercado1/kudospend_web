@@ -6,8 +6,10 @@ import { buttonVariants } from "@/components/ui/button"
 import { dueStatus, FREQUENCY_LABEL } from "@/lib/bills"
 import { getCategoryIcon } from "@/lib/category-icons"
 import type { BillRow } from "@/lib/data/bills"
-import { peso } from "@/lib/format"
+import { getMoney } from "@/lib/data/currency"
 import { cn } from "@/lib/utils"
+
+const { money } = await getMoney()
 
 const TONE = {
   overdue: "text-destructive",
@@ -42,7 +44,7 @@ export function BillItem({
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{bill.name}</p>
           <p className="text-xs text-muted-foreground tabular-nums">
-            {peso(bill.amount)} · {FREQUENCY_LABEL[bill.frequency]}
+            {money(bill.amount)} · {FREQUENCY_LABEL[bill.frequency]}
             {bill.category
               ? ` · ${bill.category.parent ? `${bill.category.parent} › ` : ""}${bill.category.name}`
               : ""}

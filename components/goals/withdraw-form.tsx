@@ -7,11 +7,13 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { withdrawFromGoal, type WithdrawState } from "@/lib/actions/goals"
-import { peso } from "@/lib/format"
 import {
   CategoryOptions,
   type CategoryOption,
 } from "@/components/category-options"
+import { useMoney } from "@/components/currency-provider"
+
+const { money } = await useMoney()
 
 const fieldClass =
   "h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
@@ -34,7 +36,7 @@ export function WithdrawForm({
   useEffect(() => {
     if (!state || state.error) return
 
-    const amount = peso(state.withdrawn ?? 0)
+    const amount = money(state.withdrawn ?? 0)
     if (state.spent) {
       toast.success(`Withdrew ${amount} and logged it as spending`)
     } else {
@@ -54,7 +56,7 @@ export function WithdrawForm({
     )
 
     detailsRef.current?.removeAttribute("open")
-  }, [state])
+  }, [state, money])
 
   return (
     <details ref={detailsRef} className="group rounded-lg border text-sm">
@@ -79,7 +81,7 @@ export function WithdrawForm({
             required
           />
           <span className="text-xs text-muted-foreground">
-            of {peso(saved)} saved
+            of {money(saved)} saved
           </span>
         </div>
 

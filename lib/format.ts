@@ -1,8 +1,3 @@
-export const peso = (n: number) =>
-  new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(
-    n
-  )
-
 export const manilaToday = () =>
   new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Manila" }) // YYYY-MM-DD
 
@@ -43,11 +38,3 @@ export const daysUntil = (iso: string, today = manilaToday()) =>
   Math.round(
     (Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 864e5
   )
-
-export const pesoClean = (n: number) =>
-  new Intl.NumberFormat("en-PH", {
-    style: "currency",
-    currency: "PHP",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(n)

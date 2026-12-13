@@ -1,17 +1,10 @@
+import { getCurrency } from "@/lib/data/currency"
 import { manilaToday } from "@/lib/format"
 import { resolvePeriod } from "@/lib/period"
 import { createClient } from "@/lib/supabase/server"
 
 const PAGE = 1000
-const HEADER = [
-  "Date",
-  "Type",
-  "Category",
-  "Subcategory",
-  "Goal",
-  "Note",
-  "Amount",
-]
+const HEADER = ["Date", "Type", "Category", "Subcategory", "Goal", "Note"]
 
 type Row = {
   type: string
@@ -34,7 +27,10 @@ export async function GET(request: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser()
+
   if (!user) return new Response("Unauthorized", { status: 401 })
+
+  const currency = await getCurrency()
 
   const sp = new URL(request.url).searchParams
   const period = resolvePeriod(
@@ -45,6 +41,7 @@ export async function GET(request: Request) {
   const { data: cats } = await supabase
     .from("categories")
     .select("id, name, parent_id")
+
   const byId = new Map((cats ?? []).map((c) => [c.id, c]))
 
   const categoryCols = (id: string | null): [string, string] => {
@@ -56,6 +53,7 @@ export async function GET(request: Request) {
 
   // fetch in pages, since the API caps how many rows one request returns
   const rows: Row[] = []
+
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await supabase
       .from("transactions")
@@ -74,12 +72,15 @@ export async function GET(request: Request) {
 
     const page = (data ?? []) as unknown as Row[]
     rows.push(...page)
+
     if (page.length < PAGE) break
   }
 
-  const lines = [HEADER.join(",")]
+  const lines = [[...HEADER, `Amount (${currency})`].join(",")]
+
   for (const t of rows) {
     const withdrawal = t.type === "savings" && Number(t.amount) < 0
+
     const [category, subcategory]: [string, string] =
       t.type === "savings" ? ["", ""] : categoryCols(t.category_id)
 

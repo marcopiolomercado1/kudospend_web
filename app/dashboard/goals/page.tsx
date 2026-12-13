@@ -3,11 +3,13 @@ import { PiggyBank } from "lucide-react"
 import { EmptyState } from "@/components/empty-state"
 import { GoalForm } from "@/components/goals/goal-form"
 import { GoalItem, type GoalRow } from "@/components/goals/goal-item"
-import { manilaToday, peso } from "@/lib/format"
+import { manilaToday } from "@/lib/format"
+import { getMoney } from "@/lib/data/currency"
 import { createClient } from "@/lib/supabase/server"
 
 export default async function GoalsPage() {
   const supabase = await createClient()
+  const { money } = await getMoney()
 
   const [goalRes, catRes] = await Promise.all([
     supabase
@@ -36,7 +38,7 @@ export default async function GoalsPage() {
         <p className="text-sm text-muted-foreground">
           {goals.length === 0
             ? "Save toward something that matters"
-            : `${peso(totalSaved)} saved across your goals`}
+            : `${money(totalSaved)} saved across your goals`}
         </p>
       </div>
 

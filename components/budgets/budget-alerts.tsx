@@ -2,15 +2,16 @@ import { TriangleAlert } from "lucide-react"
 
 import { budgetLevel, budgetPct } from "@/lib/budget-status"
 import type { BudgetRow } from "@/lib/data/budgets"
-import { peso } from "@/lib/format"
+import { getMoney } from "@/lib/data/currency"
 
-export function BudgetAlerts({
+export async function BudgetAlerts({
   rows,
   daysLeft,
 }: {
   rows: BudgetRow[]
   daysLeft: number
 }) {
+  const { money } = await getMoney()
   const alerts = rows.filter((r) => budgetLevel(r) !== "ok")
   if (alerts.length === 0) return null
 
@@ -23,7 +24,7 @@ export function BudgetAlerts({
         <p key={r.categoryId} className="flex items-start gap-2 text-sm">
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-500" />
           {budgetLevel(r) === "over"
-            ? `${r.name} is over budget by ${peso(r.spent - (r.budget ?? 0))}.`
+            ? `${r.name} is over budget by ${money(r.spent - (r.budget ?? 0))}.`
             : `You've used ${Math.round(budgetPct(r) * 100)}% of your ${r.name} budget with ${daysLeft} day${daysLeft === 1 ? "" : "s"} left.`}
         </p>
       ))}

@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache"
 
 import { kudosDiff, kudosSnapshot } from "@/lib/kudos"
-import { manilaToday, peso } from "@/lib/format"
+import { manilaToday } from "@/lib/format"
+import { getMoney } from "@/lib/data/currency"
 import { createClient } from "@/lib/supabase/server"
 import { friendlyDbError } from "@/lib/db-errors"
 
@@ -112,6 +113,7 @@ export async function withdrawFromGoal(
     return { error: "Enter an amount greater than 0." }
 
   const supabase = await createClient()
+  const { money } = await getMoney()
   const { data: goal } = await supabase
     .from("goals")
     .select("name, saved_amount")
@@ -121,7 +123,7 @@ export async function withdrawFromGoal(
 
   const saved = Number(goal.saved_amount)
   if (amount > saved)
-    return { error: `You only have ${peso(saved)} saved in ${goal.name}.` }
+    return { error: `You only have ${money(saved)} saved in ${goal.name}.` }
 
   const date = manilaToday()
   const rows = [

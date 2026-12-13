@@ -7,8 +7,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { createGoal, type GoalState } from "@/lib/actions/goals"
+import { useMoney } from "@/components/currency-provider"
 
 export function GoalForm({ today }: { today: string }) {
+  const { symbol } = useMoney()
+
   const [state, formAction, pending] = useActionState<GoalState, FormData>(
     createGoal,
     undefined
@@ -22,7 +25,7 @@ export function GoalForm({ today }: { today: string }) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="target_amount">Target amount (₱)</Label>
+        <Label htmlFor="target_amount">Target amount ({symbol})</Label>
         <Input
           id="target_amount"
           name="target_amount"

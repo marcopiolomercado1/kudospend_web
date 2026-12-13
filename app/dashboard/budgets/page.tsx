@@ -6,9 +6,10 @@ import { ProgressBar } from "@/components/budgets/progress-bar"
 import { Button } from "@/components/ui/button"
 import { copyLastMonthBudgets } from "@/lib/actions/budgets"
 import { getBudgetOverview } from "@/lib/data/budgets"
-import { peso } from "@/lib/format"
+import { getMoney } from "@/lib/data/currency"
 
 export default async function BudgetsPage() {
+  const { money } = await getMoney()
   const { rows, label, daysLeft, canCopy } = await getBudgetOverview()
 
   const budgeted = rows.filter((r) => r.budget)
@@ -43,7 +44,7 @@ export default async function BudgetsPage() {
           <div className="flex items-baseline justify-between">
             <h2 className="font-heading font-medium">Overall</h2>
             <p className="text-sm text-muted-foreground tabular-nums">
-              {peso(totalSpent)} of {peso(totalBudget)}
+              {money(totalSpent)} of {money(totalBudget)}
             </p>
           </div>
           <ProgressBar pct={totalBudget > 0 ? totalSpent / totalBudget : 0} />

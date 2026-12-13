@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { createBill, updateBill, type BillState } from "@/lib/actions/bills"
 import { FREQUENCY_LABEL, type Frequency } from "@/lib/bills"
+import { useMoney } from "@/components/currency-provider"
 
 const fieldClass =
   "h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
@@ -35,6 +36,8 @@ export function BillForm({
   today: string
   editing?: EditingBill
 }) {
+  const { symbol } = useMoney()
+
   const [state, formAction, pending] = useActionState<BillState, FormData>(
     editing ? updateBill : createBill,
     undefined
@@ -57,7 +60,7 @@ export function BillForm({
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="amount">Amount (₱)</Label>
+        <Label htmlFor="amount">Amount ({symbol})</Label>
         <Input
           id="amount"
           name="amount"

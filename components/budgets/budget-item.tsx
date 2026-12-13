@@ -7,7 +7,7 @@ import { budgetPct } from "@/lib/budget-status"
 import { getCategoryIcon } from "@/lib/category-icons"
 import type { BudgetRow } from "@/lib/data/budgets"
 import { setBudget } from "@/lib/actions/budgets"
-import { peso } from "@/lib/format"
+import { getMoney } from "@/lib/data/currency"
 import { cn } from "@/lib/utils"
 
 function Trend({ current, last }: { current: number; last: number }) {
@@ -39,7 +39,8 @@ function Trend({ current, last }: { current: number; last: number }) {
   )
 }
 
-export function BudgetItem({ row }: { row: BudgetRow }) {
+export async function BudgetItem({ row }: { row: BudgetRow }) {
+  const { money } = await getMoney()
   const Icon = getCategoryIcon(row.name)
   const pct = budgetPct(row)
 
@@ -82,15 +83,15 @@ export function BudgetItem({ row }: { row: BudgetRow }) {
         <div className="flex flex-col gap-1.5">
           <ProgressBar pct={pct} />
           <p className="text-xs text-muted-foreground">
-            {peso(row.spent)} of {peso(row.budget)} ·{" "}
+            {money(row.spent)} of {money(row.budget)} ·{" "}
             {row.spent <= row.budget
-              ? `${peso(row.budget - row.spent)} left`
-              : `${peso(row.spent - row.budget)} over`}
+              ? `${money(row.budget - row.spent)} left`
+              : `${money(row.spent - row.budget)} over`}
           </p>
         </div>
       ) : (
         <p className="text-xs text-muted-foreground">
-          Spent {peso(row.spent)} this month · no budget set
+          Spent {money(row.spent)} this month · no budget set
         </p>
       )}
     </li>

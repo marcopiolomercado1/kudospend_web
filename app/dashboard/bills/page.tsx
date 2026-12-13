@@ -5,8 +5,11 @@ import { BillItem } from "@/components/bills/bill-item"
 import { EmptyState } from "@/components/empty-state"
 import { monthlyEquivalent } from "@/lib/bills"
 import { getBills } from "@/lib/data/bills"
-import { manilaToday, monthInfo, peso } from "@/lib/format"
+import { manilaToday, monthInfo } from "@/lib/format"
+import { getMoney } from "@/lib/data/currency"
 import { createClient } from "@/lib/supabase/server"
+
+const { money } = await getMoney()
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
@@ -59,10 +62,10 @@ export default async function BillsPage({
       </div>
 
       <div className="grid grid-cols-2 gap-4">
-        <Stat label="Costs per month (average)" value={peso(perMonth)} />
+        <Stat label="Costs per month (average)" value={money(perMonth)} />
         <Stat
           label={`Still due by end of ${m.label.split(" ")[0]}`}
-          value={peso(dueByMonthEnd)}
+          value={money(dueByMonthEnd)}
         />
       </div>
 
