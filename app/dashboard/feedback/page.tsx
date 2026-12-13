@@ -7,6 +7,7 @@ export default async function FeedbackPage({
 }) {
   const sp = await searchParams
   const from = Array.isArray(sp.from) ? sp.from[0] : sp.from
+
   const page =
     from && from.startsWith("/") && !from.startsWith("//")
       ? from.slice(0, 300)
@@ -21,7 +22,7 @@ export default async function FeedbackPage({
         </p>
       </div>
 
-      <section className="max-w-xl rounded-xl border bg-card p-5">
+      <section className="mx-auto w-full max-w-xl rounded-xl border bg-card p-5">
         <FeedbackForm page={page} />
       </section>
     </div>
