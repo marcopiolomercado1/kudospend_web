@@ -9,8 +9,6 @@ import { manilaToday, monthInfo } from "@/lib/format"
 import { getMoney } from "@/lib/data/currency"
 import { createClient } from "@/lib/supabase/server"
 
-const { money } = await getMoney()
-
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-1 rounded-xl border bg-card p-4">
@@ -25,6 +23,7 @@ export default async function BillsPage({
 }: {
   searchParams: Promise<{ edit?: string | string[] }>
 }) {
+  const { money } = await getMoney()
   const supabase = await createClient()
   const today = manilaToday()
   const m = monthInfo(today)
