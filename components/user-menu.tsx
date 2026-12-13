@@ -1,9 +1,17 @@
 "use client"
 
 import { useTransition } from "react"
-import { useRouter } from "next/navigation"
+import { useRouter, usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
-import { ChevronDown, LogOut, Moon, Sun, Tags, UserRound } from "lucide-react"
+import {
+  ChevronDown,
+  LogOut,
+  MessageSquare,
+  Moon,
+  Sun,
+  Tags,
+  UserRound,
+} from "lucide-react"
 
 import {
   DropdownMenu,
@@ -32,6 +40,7 @@ function Avatar({ name, className }: { name: string; className?: string }) {
 
 export function UserMenu({ name, email }: { name: string; email: string }) {
   const router = useRouter()
+  const pathname = usePathname()
   const { resolvedTheme, setTheme } = useTheme()
   const [, startTransition] = useTransition()
   const dark = resolvedTheme === "dark"
@@ -66,6 +75,16 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
         <DropdownMenuItem onClick={() => router.push("/dashboard/categories")}>
           <Tags className="size-4" />
           Categories
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={() =>
+            router.push(
+              `/dashboard/feedback?from=${encodeURIComponent(pathname)}`
+            )
+          }
+        >
+          <MessageSquare className="size-4" />
+          Send feedback
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme(dark ? "light" : "dark")}>
           {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
