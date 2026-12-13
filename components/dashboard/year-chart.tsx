@@ -26,9 +26,7 @@ function Dot({ className, label }: { className: string; label: string }) {
   )
 }
 
-const { clean } = await getMoney()
-
-export function YearChart({
+export async function YearChart({
   months,
   year,
   currentMonth,
@@ -37,6 +35,7 @@ export function YearChart({
   year: string
   currentMonth?: string // "YYYY-MM-01", only passed when viewing the current year
 }) {
+  const { clean } = await getMoney()
   const max = Math.max(0, ...months.flatMap((m) => [m.income, m.expenses]))
   const monthIndex = (m: string) => Number(m.slice(5, 7)) - 1
 
