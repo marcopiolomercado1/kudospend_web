@@ -16,7 +16,7 @@ import { useMoney } from "@/components/currency-provider"
 const fieldClass =
   "h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
 
-export async function WithdrawForm({
+export function WithdrawForm({
   goalId,
   saved,
   categories,
@@ -25,7 +25,7 @@ export async function WithdrawForm({
   saved: number
   categories: CategoryOption[]
 }) {
-  const { money } = await useMoney()
+  const { money } = useMoney()
   const [state, formAction, pending] = useActionState<WithdrawState, FormData>(
     withdrawFromGoal,
     undefined
